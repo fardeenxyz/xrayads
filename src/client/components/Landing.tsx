@@ -79,11 +79,11 @@ export function Landing(props: { onOpen: () => void }): JSX.Element {
       <main class="mx-auto max-w-[1360px] px-5 sm:px-10">
         {/* hero */}
         <section class="pt-14 pb-10 text-center sm:pt-20">
-          <h1 class="mx-auto max-w-[820px] text-display font-bold text-balance">
-            See every ad your competitors are running.
+          <h1 class="mx-auto max-w-[900px] text-display font-bold text-balance">
+            Before you spend on ads, see what your competitors keep paying for.
           </h1>
-          <p class="mx-auto mt-5 max-w-[640px] text-h3 leading-relaxed text-ink-quiet">
-            Type a brand or domain. XrayAds pulls its live ads from Meta, Google, YouTube, TikTok and LinkedIn, checks that each one belongs to that brand, and breaks down the hooks, offers and angles in under a minute.
+          <p class="mx-auto mt-5 max-w-[660px] text-h3 leading-relaxed text-ink-quiet">
+            Type a brand or domain. XrayAds pulls their live ads from Meta, Google/YouTube, TikTok and LinkedIn, ranks them by how long they've been running, and breaks down each hook, offer and angle.
           </p>
           <div class="mt-8 flex flex-wrap items-center justify-center gap-2.5">
             <Button size="lg" onClick={props.onOpen}>
@@ -206,7 +206,7 @@ export function Landing(props: { onOpen: () => void }): JSX.Element {
                 <Logo size={28} />
                 <b class="text-h3 font-bold">XrayAds</b>
               </div>
-              <p class="mt-3 max-w-[240px] text-small leading-relaxed text-ink-faint">See every ad your competitors are running.</p>
+              <p class="mt-3 max-w-[260px] text-small leading-relaxed text-ink-faint">Before you spend on ads, see what competitors keep paying for.</p>
             </div>
             <FooterCol
               title="Product"

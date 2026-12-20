@@ -3,8 +3,9 @@
 > Built for the [Fireworks Ultra-fast Buildathon](https://ultra-fast-buildathon.fireworks.ai/) · **Indie track** · model
 > option **Open + closed**. Started during build week (Dec 14–20, 2026). See [Built with Fireworks Nexus](#built-with-fireworks-nexus).
 
-**Type a competitor's name and see every ad they're running on Meta, Google/YouTube, LinkedIn and TikTok, with an AI
-breakdown of each ad and a playbook of what they're betting on right now.**
+**Before you spend money on ads, see what your competitors are already running. Type a competitor's name or domain and
+XrayAds pulls their active ads from Meta, Google/YouTube, LinkedIn and TikTok, ranks them by how long they've run, and
+breaks down each one's hook, offer and angle, plus a playbook of what they keep betting on.**
 
 Open source (MIT). Runs on Cloudflare Workers. Use it from the dashboard, from Claude or Cursor through a remote MCP server, or through a REST + SSE API.
 
@@ -287,8 +288,8 @@ tests/            Vitest suite
 
 XrayAds was built during the Fireworks Ultra-fast Buildathon (Indie track, Open + closed models):
 
-- **Coding agent.** [Fireworks Nexus](https://docs.fireworks.ai/nexus) (Open + closed model option) drove the coding
-  agent that planned, implemented and tested the worker, client and migrations, including the browser tests.
+- **Coding agent.** Claude Code planned, implemented and tested the worker, client and migrations, including the browser
+  tests, running on [Fireworks Nexus](https://docs.fireworks.ai/nexus) (Nexus Auto, Open + closed models).
 - **Review.** Independent design and code-review passes after every feature; their findings (run-reuse races,
   credit-spend paths, identity edge cases) are fixed in the code.
 - **At runtime.** The app's AI goes through one OpenAI-compatible client ([`ai.ts`](src/worker/core/ai.ts)). The hosted demo
