@@ -211,11 +211,14 @@ export const briefAiSchema = z
     message: 'brief is empty: give a headline, summary, hooks or tests',
   });
 
+/** Bumped when the gap prompt changes; part of the gap cache key and compare run key. */
+export const GAPS_PROMPT_VERSION = 'g3';
+
 export const gapsSchema = z.object({
   gaps: z
     .array(
       z.object({
-        title: str('Untapped angle'),
+        title: str('Angle to consider'),
         why_open: str(''),
         hook_to_test: str(''),
         format: str(''),

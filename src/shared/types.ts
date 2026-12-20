@@ -335,6 +335,8 @@ export interface CompareResult {
   competitors: CompareBrand[];
   total_ads: number;
   gaps: Gap[];
+  /** Prompt version that wrote `gaps`; absent on comparisons saved before it existed. */
+  gaps_version?: string;
   timings: Timings;
   markdown: string;
   notices: string[];

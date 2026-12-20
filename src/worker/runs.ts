@@ -12,6 +12,7 @@
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from 'cloudflare:workers';
 import type { CompareResult, DiscoverResult, EngineEvent, RunKind, RunRecord, RunState, TeardownResult } from '../shared/types';
 import type { CompareInput, DiscoverInput, TeardownInput } from '../shared/schemas';
+import { GAPS_PROMPT_VERSION } from '../shared/schemas';
 import type { Env } from './env';
 import { createEngine, resolveBrandInput } from './core/engine';
 import { getBrandProfiles, putBrandProfiles, upsertBrand } from './core/d1';
@@ -242,6 +243,8 @@ async function runKey(db: D1Database, kind: RunKind, input: Record<string, unkno
     norm.country = !country || country === 'ALL' ? undefined : country;
   }
   if (Array.isArray(norm.competitors)) norm.competitors = (norm.competitors as string[]).map(normalizeTarget);
+  // A compare's gap wording and prompt are part of what it returns: a new prompt version is a new run.
+  if (kind === 'compare') norm._gaps = GAPS_PROMPT_VERSION;
   if (kind === 'teardown') {
     // The profiles the run will actually use: explicit picks, else the brand's saved picks. {} / null / none all
     // mean "look up by name", so they key the same.

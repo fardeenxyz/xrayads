@@ -20,10 +20,10 @@ const FEATURES = [
     alt: 'A Meta carousel ad open in the teardown drawer with its AI breakdown: hook, angle, emotional trigger, offer and CTA',
   },
   {
-    title: 'Compare five brands and find the gaps',
-    body: 'Put your brand next to up to five competitors. You get a side-by-side matrix of platforms, formats, hooks and offers, plus the angles none of them are running yet, each with a hook to test.',
+    title: 'Compare five competitors side by side',
+    body: 'Put up to five competitors next to each other. You get a matrix of the platforms, formats, hooks and angles they use, plus angles they may be overlooking, each with a hook to test.',
     image: '/landing/compare.jpg',
-    alt: 'A competitor gap report listing untapped angles with hooks to test',
+    alt: 'A competitor comparison showing angles they use and angles they may be overlooking',
   },
   {
     title: 'Search every ad you have pulled',

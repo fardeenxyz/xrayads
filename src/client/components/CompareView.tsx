@@ -1,7 +1,7 @@
 import { For, Show, createSignal, type JSX } from 'solid-js';
-import { cleanHook } from '../../shared/format';
+import { buildCompareMarkdown, cleanHook, displayNameFromInput, topAngles } from '../../shared/format';
+import { GAPS_PROMPT_VERSION } from '../../shared/schemas';
 import type { CompareBrand, CompareResult, Platform } from '../../shared/types';
-import { displayNameFromInput } from '../../shared/format';
 import { PLATFORM_SHORT } from '../lib/creative';
 import { copyText, find, loadTeardown } from '../lib/store';
 import { ArrowRight, CheckIcon, CopyIcon, PlatformIcon } from './Icons';
@@ -31,8 +31,12 @@ export function CompareView(props: { onBack: () => void }): JSX.Element {
   const result = () => find.result as CompareResult;
   const [copied, setCopied] = createSignal(false);
 
+  const legacyGaps = () => result().gaps_version !== GAPS_PROMPT_VERSION;
+  const shownGaps = () => (legacyGaps() ? [] : result().gaps);
+  const sampledCompetitors = () => result().competitors.filter((c) => c.teardown.ads.length > 0).length;
+
   const copy = async () => {
-    const ok = await copyText(result().markdown);
+    const ok = await copyText(buildCompareMarkdown({ ...result(), gaps: shownGaps() }));
     if (ok) {
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
@@ -49,11 +53,11 @@ export function CompareView(props: { onBack: () => void }): JSX.Element {
         {/* header */}
         <div class="mt-8 flex flex-wrap items-end gap-4">
           <div class="min-w-0">
-            <h1 class="text-h1 font-bold">Where {myTitle()} is leaving money on the table</h1>
+            <h1 class="text-h1 font-bold">How {myTitle()} can stand out</h1>
           </div>
           <div class="ml-auto flex gap-2">
             <Button variant="outline" size="sm" onClick={copy}>
-              <Show when={copied()} fallback={<><CopyIcon /> Copy gap report</>}>
+              <Show when={copied()} fallback={<><CopyIcon /> Copy report</>}>
                 <CheckIcon /> Copied
               </Show>
             </Button>
@@ -75,9 +79,14 @@ export function CompareView(props: { onBack: () => void }): JSX.Element {
         </Show>
 
         {/* notices */}
-        <Show when={realNotices().length > 0}>
+        <Show when={realNotices().length > 0 || legacyGaps()}>
           <div class="mt-4 space-y-2">
             <For each={realNotices()}>{(n) => <Alert variant="warning">{n}</Alert>}</For>
+            <Show when={legacyGaps()}>
+              <Alert variant="warning">
+                This saved comparison was generated with an earlier prompt. Re-run Compare for fresh, sample-based ideas; the comparison matrix below is still current.
+              </Alert>
+            </Show>
           </div>
         </Show>
 
@@ -85,7 +94,7 @@ export function CompareView(props: { onBack: () => void }): JSX.Element {
         <Card class="mt-5">
           <CardContent class="px-6 py-5">
             <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-              <h2 class="text-h3 font-semibold">Your brand</h2>
+              <h2 class="text-h3 font-semibold">Your brand positioning</h2>
               <span class="font-mono text-small text-ink-faint">{result().my_domain}</span>
             </div>
             <div class="mt-3.5 grid grid-cols-1 gap-6 md:grid-cols-3">
@@ -107,28 +116,33 @@ export function CompareView(props: { onBack: () => void }): JSX.Element {
 
         {/* gaps */}
         <section class="mt-6">
-          <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-            <h2 class="text-h2 font-semibold">Untapped angles to test next</h2>
-            <span class="text-small text-ink-quiet">{result().gaps.length} gaps · ranked by openness</span>
+          <div class="mb-1 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="text-h2 font-semibold">Angles competitors may be overlooking</h2>
+            <span class="text-small text-ink-quiet">{shownGaps().length} ideas · based on competitor ads</span>
           </div>
+          <p class="mb-3 text-small text-ink-quiet">
+            Based on ads sampled from {sampledCompetitors()} competitor{sampledCompetitors() === 1 ? '' : 's'} and your brand summary. We haven't analyzed your own ads.
+          </p>
           <Show
-            when={result().gaps.length > 0}
+            when={shownGaps().length > 0}
             fallback={
               <Card>
                 <CardContent class="px-5 py-4 text-ink-quiet">
-                  No gap report was produced for this run. The comparison matrix below is still complete.
+                  {legacyGaps()
+                    ? 'These ideas came from an earlier prompt and are hidden. Re-run Compare to generate fresh ones; the comparison matrix below is still complete.'
+                    : 'No opportunity ideas were produced for this run. The comparison matrix below is still complete.'}
                 </CardContent>
               </Card>
             }
           >
             <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-              <For each={result().gaps}>
+              <For each={shownGaps()}>
                 {(g, i) => (
                   <Card class="flex flex-col">
                     <CardContent class="flex flex-1 flex-col gap-2.5 px-5 pb-4 pt-5">
                       <div class="flex items-center justify-between">
                         <span class="text-small font-semibold text-accent">Angle {i() + 1}</span>
-                        <Badge variant="success" size="default">Open</Badge>
+                        <Badge variant="success" size="default">Opportunity</Badge>
                       </div>
                       <h3 class="text-h3 font-semibold">{g.title}</h3>
                       <p class="text-small text-ink-quiet">{g.why_open}</p>
@@ -195,6 +209,25 @@ export function CompareView(props: { onBack: () => void }): JSX.Element {
                       </For>
                     </div>
                   )}
+                </MatrixRow>
+                <MatrixRow label="Angles used" competitors={result().competitors}>
+                  {(c) => {
+                    const angles = topAngles(c.teardown, 3);
+                    return (
+                      <Show when={angles.length > 0} fallback={<span class="text-ink-faint">No clear angles</span>}>
+                        <div class="space-y-1.5">
+                          <For each={angles}>
+                            {(angle, i) => (
+                              <div class="flex items-baseline gap-1.5 leading-snug">
+                                <span class="flex-none font-mono text-micro font-bold text-accent">{String(i() + 1).padStart(2, '0')}</span>
+                                <span class="min-w-0">{angle}</span>
+                              </div>
+                            )}
+                          </For>
+                        </div>
+                      </Show>
+                    );
+                  }}
                 </MatrixRow>
                 <MatrixRow label="Core offer" competitors={result().competitors}>
                   {(c) => <span>{c.teardown.playbook.offers[0]?.offer ?? 'No explicit offer'}</span>}

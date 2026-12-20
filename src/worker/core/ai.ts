@@ -364,32 +364,42 @@ export async function synthesizePlaybook(cfg: RuntimeConfig, apiKey: string, bra
 }
 
 const GAPS_SYSTEM = `You are XrayAds, a positioning strategist running a market-gap scan.
-You receive: the user's own brand summary, and for each competitor a compact summary of active ads (hooks, offers, formats, platforms, days running).
-Find 3–5 angles that NO competitor in the set is executing well — gaps the user could test next, strongest first. Ground every gap in the evidence given: "why_open" and "evidence" must cite what the competitor data actually shows (how many of the competitors run it, what they run instead). If you cannot support a gap with the provided data, omit it. Never invent metrics.
+You receive: the user's own brand summary (written from their homepage or the description they entered — you have no information about the user's current or past advertising), and for each competitor a compact summary of sampled active ads (hooks, offers, formats, platforms, days running).
+Identify 3–5 promising creative angles that appear absent or underrepresented in the sampled competitor ads, strongest evidence first. Use the user's brand summary to tailor each recommendation.
+Rules:
+- You have no information about the user's current or past advertising. Never claim they are missing an angle, losing revenue, or have never tested it.
+- Describe observations within the supplied sample only, e.g. "No taste-test videos appeared in the ads reviewed across four competitors." Avoid universal claims like "nobody", "no competitor" or "everyone".
+- Never infer performance from longevity alone. Never invent metrics.
+- Omit unsupported recommendations; return fewer than 3 if the evidence is thin.
 Return JSON: {"gaps": [{"title": string, "why_open": string, "hook_to_test": string, "format": string, "evidence": string}]}
 - title: max 8 words, e.g. "The taste objection, owned on TikTok".
-- why_open: 1–2 sentences explaining what the competitors do instead / miss.
+- why_open: 1–2 sentences on what the sampled competitor ads do instead / miss.
 - hook_to_test: one ready-to-shoot hook line for the user's brand.
 - format: platform + creative format + length, e.g. "TikTok UGC · 0:20 · creator whitelist".
-- evidence: one factual sentence from the competitor data, counting across the set, e.g. "0 of 4 run taste-test content; all 4 use studio voiceover."
+- evidence: one factual sentence from the sampled competitor data, counting across the set, e.g. "No taste-test videos appeared in the ads reviewed across four competitors."
 - hook_to_test must be written for the user's brand (from the brand summary), not copied from a competitor.`;
 
-export function buildGapsPrompt(myDomain: string, summary: BrandSummary, competitorBriefs: { name: string; ads: AdWithAnalysis[]; platformCounts: Record<string, number> }[]): string {
+export function buildGapsPrompt(myDomain: string, summary: BrandSummary, competitorBriefs: { name: string; ads: AdWithAnalysis[]; platformCounts?: Record<string, number> }[]): string {
   const lines: string[] = [];
   lines.push(`My brand: ${myDomain}`);
+  lines.push('(The summary below comes from my homepage or the description I entered. You have no data on my current or past ads.)');
   lines.push(`Product: ${summary.product}`);
   lines.push(`Target buyer: ${summary.target_buyer}`);
   lines.push(`Value prop: ${summary.value_prop}`);
   lines.push('');
   lines.push('Competitors:');
   for (const c of competitorBriefs) {
-    const platformCounts = Object.entries(c.platformCounts)
+    // Only the ads actually shown below count as evidence, so the header and counts match what the model reads.
+    const sample = c.ads.slice(0, 20);
+    const counts: Record<string, number> = {};
+    for (const ad of sample) counts[ad.platform] = (counts[ad.platform] ?? 0) + 1;
+    const platformCounts = Object.entries(counts)
       .map(([p, n]) => `${p}:${n}`)
       .join(', ');
-    lines.push(`\n## ${c.name} (${c.ads.length} ads sampled; platforms ${platformCounts || 'none'})`);
+    lines.push(`\n## ${c.name} (${sample.length} ads sampled; platforms ${platformCounts || 'none'})`);
     const offers = new Set<string>();
     const formats = new Set<string>();
-    for (const ad of c.ads.slice(0, 20)) {
+    for (const ad of sample) {
       if (ad.analysis?.offer && !/^no explicit/i.test(ad.analysis.offer)) offers.add(ad.analysis.offer);
       formats.add(ad.format_detail || ad.media_type);
       lines.push(

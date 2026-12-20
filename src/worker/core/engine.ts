@@ -38,7 +38,7 @@ import {
   withDaysRunning,
 } from '../../shared/format';
 import type { CompareInput, DiffInput, DiscoverInput, FetchAdsInput, PlaybookSynthesis, ProfileSearchInput, TeardownInput, BriefInput } from '../../shared/schemas';
-import { GRID_MAX_ADS } from '../../shared/schemas';
+import { GAPS_PROMPT_VERSION, GRID_MAX_ADS } from '../../shared/schemas';
 import { isDemo, readConfig, type Env, type RuntimeConfig } from '../env';
 import { claimLiveOp, UNKNOWN_CALLER, type Caller, type LiveClaim, type LiveOp, type QuotaError } from '../limits';
 import { mapPool, nowIso, sha256Hex, sleep, SubrequestBudget, type BudgetTrim } from './concurrency';
@@ -67,6 +67,7 @@ import {
 import {
   AiError,
   analyzeAd,
+  buildGapsPrompt,
   planSearch,
   writeSavedBrief,
   PROMPT_VERSION,
@@ -1447,7 +1448,7 @@ export function createEngine(env: Env, caller: Caller = UNKNOWN_CALLER): Engine 
       }),
     );
 
-    await emit({ type: 'stage', stage: 'synthesizing', message: 'Writing the gap report…' });
+    await emit({ type: 'stage', stage: 'synthesizing', message: 'Writing the opportunity report…' });
     await sleep(280 * cfg.demoLatency);
     const gaps = DEMO_GAPS;
     await emit({ type: 'gaps', gaps });
@@ -1463,6 +1464,7 @@ export function createEngine(env: Env, caller: Caller = UNKNOWN_CALLER): Engine 
       model: 'demo-fixture',
       synthesis_ms: 280,
     };
+    if (competitors.length !== 4) notices.push('Demo opportunity ideas are fixed examples and cite the four sample competitors.');
     const result: CompareResult = {
       mode: 'demo',
       my_domain: input.my_domain,
@@ -1470,12 +1472,13 @@ export function createEngine(env: Env, caller: Caller = UNKNOWN_CALLER): Engine 
       competitors,
       total_ads,
       gaps,
+      gaps_version: GAPS_PROMPT_VERSION,
       timings,
       markdown: '',
       notices,
     };
     result.markdown = buildCompareMarkdown(result);
-    await emit({ type: 'stage', stage: 'done', message: 'Gap analysis complete.' });
+    await emit({ type: 'stage', stage: 'done', message: 'Comparison complete.' });
     await emit({ type: 'done', result });
     return result;
   }
@@ -1649,7 +1652,7 @@ export function createEngine(env: Env, caller: Caller = UNKNOWN_CALLER): Engine 
       if (competitors.length === 0) throw new Error('Every competitor teardown failed — check your API keys and try again.');
 
       // 4. Gap report (cached per brand + model + prompt + evidence). Never written from an empty sample.
-      await emit({ type: 'stage', stage: 'synthesizing', message: 'Writing the gap report…' });
+      await emit({ type: 'stage', stage: 'synthesizing', message: 'Writing the opportunity report…' });
       const synthStart = Date.now();
       const briefs = competitors.map((c) => ({
         name: c.brand.display_name,
@@ -1662,10 +1665,11 @@ export function createEngine(env: Env, caller: Caller = UNKNOWN_CALLER): Engine 
         budget.release(gapsReserve);
         gapsReserve = 0;
         gaps = [];
-        notices.push('None of the competitors returned ads, so there are no gaps to report yet.');
+        notices.push('None of the competitors returned ads, so there are no opportunities to report yet.');
       } else {
-        const gapsHash = await sha256Hex(briefs.map((b) => `${b.name}:${b.ads.length}:${b.ads.map((a) => a.analysis?.hook ?? '').join('~')}`).join('|'));
-        const cacheKey = `gaps:${slugifyBrand(input.my_domain)}:${cfg.model}:${PROMPT_VERSION}:${gapsHash}`;
+        // Hash the exact prompt the model will read, so any change to ads, angles, offers or positioning invalidates it.
+        const gapsHash = await sha256Hex(buildGapsPrompt(input.my_domain, context.brand_summary, briefs));
+        const cacheKey = `gaps:${slugifyBrand(input.my_domain)}:${cfg.model}:${PROMPT_VERSION}:${GAPS_PROMPT_VERSION}:${gapsHash}`;
         if (!fresh) {
           const cached = await safeDb(() => getAnalysisCache<{ gaps: Gap[] }>(db, cacheKey), null, notices);
           if (cached?.result?.gaps) {
@@ -1690,7 +1694,7 @@ export function createEngine(env: Env, caller: Caller = UNKNOWN_CALLER): Engine 
               await safeDb(() => putAnalysisCache(db, cacheKey, res.latency_ms, { gaps }, null, nowIso()), undefined, notices);
             } catch (err) {
               gaps = [];
-              notices.push(`Gap synthesis failed (${err instanceof Error ? err.message.slice(0, 120) : 'error'}) — the comparison matrix is still complete.`);
+              notices.push(`Opportunity synthesis failed (${err instanceof Error ? err.message.slice(0, 120) : 'error'}) — the comparison matrix is still complete.`);
             }
           }
         }
@@ -1722,12 +1726,13 @@ export function createEngine(env: Env, caller: Caller = UNKNOWN_CALLER): Engine 
         competitors,
         total_ads,
         gaps,
+        gaps_version: GAPS_PROMPT_VERSION,
         timings,
         markdown: '',
         notices,
       };
       result.markdown = buildCompareMarkdown(result);
-      await emit({ type: 'stage', stage: 'done', message: 'Gap analysis complete.' });
+      await emit({ type: 'stage', stage: 'done', message: 'Comparison complete.' });
       await emit({ type: 'done', result });
       return result;
     } finally {

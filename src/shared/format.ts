@@ -448,13 +448,45 @@ export function buildTeardownMarkdown(r: TeardownResult): string {
   return lines.join('\n');
 }
 
+const ANGLE_PLACEHOLDER_RE = /^(unclear(\s+angle)?|not stated|n\/a|none|unknown|—|-)$/i;
+
+/** A cleaned angle phrase, or '' for placeholders like "Unclear angle". */
+export function cleanAngle(raw: string | null | undefined): string {
+  let s = (raw ?? '').replace(/\s+/g, ' ').trim();
+  for (let i = 0; i < 3 && s.length >= 2; i++) {
+    if (!QUOTE_CHARS.includes(s[0]!) || !QUOTE_CHARS.includes(s[s.length - 1]!)) break;
+    s = s.slice(1, -1).trim();
+  }
+  const bare = s.replace(/[.!]+$/, '').trim();
+  return !bare || ANGLE_PLACEHOLDER_RE.test(bare) ? '' : bare;
+}
+
+/** Distinct angles a brand is using, longest-running ad first (from the saved per-ad breakdowns). */
+export function topAngles(t: { ads: AdWithAnalysis[] }, limit = 3): string[] {
+  const ranked = [...t.ads].filter((a) => a.analysis?.angle).sort((a, b) => (b.days_running ?? -1) - (a.days_running ?? -1));
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const ad of ranked) {
+    const angle = cleanAngle(ad.analysis?.angle);
+    if (!angle) continue;
+    const key = angle.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(angle);
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
 export function buildCompareMarkdown(r: CompareResult): string {
   const lines: string[] = [];
-  lines.push(`# Gap analysis — ${r.my_domain} vs ${r.competitors.length} competitors`);
+  lines.push(`# How ${r.my_domain} can stand out`);
   lines.push('');
   lines.push(`> ${r.competitors.length} brands · ${r.total_ads} active ads · mode: ${r.mode} · longevity is the signal (no invented spend or ROAS)`);
+  const sampled = r.competitors.filter((c) => c.teardown.ads.length > 0).length;
+  lines.push(`> Based on ads sampled from ${sampled} competitor${sampled === 1 ? '' : 's'} and your brand summary. We haven't analyzed your own ads.`);
   lines.push('');
-  lines.push('## Your brand');
+  lines.push('## Your brand positioning');
   lines.push(`- **Product:** ${r.brand_summary.product}`);
   lines.push(`- **Target buyer:** ${r.brand_summary.target_buyer}`);
   lines.push(`- **Value prop:** ${r.brand_summary.value_prop}`);
@@ -479,11 +511,13 @@ export function buildCompareMarkdown(r: CompareResult): string {
     lines.push(`- Platforms: ${platforms || 'none returned ads'}`);
     const top = t.playbook.top_hooks[0];
     if (top) lines.push(`- Longest-running hook: "${top.hook}" — ${top.days_running ?? '?'} days · ${platformLabel(top.platform)}`);
+    const angles = topAngles(t, 3);
+    if (angles.length) lines.push(`- Angles used: ${angles.join(' · ')}`);
     if (t.playbook.offers[0]) lines.push(`- Core offer: ${t.playbook.offers[0].offer}`);
     if (t.playbook.formats[0]) lines.push(`- Dominant format: ${t.playbook.formats[0].format} (${t.playbook.formats[0].share}%)`);
   }
   lines.push('');
-  lines.push('## Untapped angles to test next');
+  lines.push('## Angles competitors may be overlooking');
   r.gaps.forEach((g, i) => {
     lines.push('');
     lines.push(`### ${i + 1}. ${g.title}`);

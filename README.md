@@ -29,7 +29,7 @@ pitch new clients.
 | --- | --- | --- |
 | One competitor, 4 ad libraries | **60–120 min** | **36 s median** (21–81 s, n = 10 live audits, 37–90 ads each) |
 | Same competitor again within 24h | redo it | **1–2 s, 0 credits, 0 AI calls** |
-| Your brand vs 5 competitors | 5–10 h | **67 s** (302 ads, 72 AI breakdowns, 5 gaps) |
+| Compare 5 competitors | 5–10 h | **67 s** (302 ads, 72 AI breakdowns, 5 opportunity ideas) |
 | Out-of-pocket cost per audit | your time | **≈ $0.02–0.05** in API costs ² |
 
 ¹ Assumes 15–30 min per library to find the advertiser, scroll the active ads and note each one's hook, offer and format.
@@ -46,8 +46,9 @@ With XrayAds it's about 12 minutes of runs plus reading time, for about $1.
   with a notice. A **per-platform profile picker** pins the exact Meta page or Google/LinkedIn/TikTok advertiser.
 - **Find competitors.** Web search plus ad-library keyword search. Advertisers running ads in your category stream in
   with their evidence.
-- **Compare up to 5 brands.** A side-by-side matrix plus 3–5 **gaps**: angles nobody in the set runs, with evidence,
-  a hook to test and a format.
+- **Compare up to 5 competitors.** A side-by-side matrix (platforms, ads, hooks, **angles they use**, offers, formats) plus
+  up to five **angles they may be overlooking**, with evidence from the sampled ads, a hook to test and a format. Based on
+  sampled competitor ads and your homepage summary — Compare does not audit your own ads.
 - **Index search.** `/app/search` and MCP `search_ads` run full-text search (FTS5) over every ad ever fetched, for 0 credits.
 - **Instant reopen.** Recent audits reopen from the index ("0 credits · 0 AI calls"). **Refresh ads** and **Re-analyze** are separate actions.
 - **Tracked brands.** Track up to 10 brands and see what launched **this week**. An optional daily refresh fetches ad
@@ -56,9 +57,9 @@ With XrayAds it's about 12 minutes of runs plus reading time, for about $1.
 - **Durable runs.** Every audit is a Cloudflare Workflow. Close the tab and it keeps going, and its URL reopens it.
 - **Demo mode.** The full product runs offline with no keys, on six fictional brands.
 
-| Find competitors | Compare: gaps nobody runs | Search every saved ad |
+| Find competitors | Compare: angles competitors may be overlooking | Search every saved ad |
 | --- | --- | --- |
-| ![Find competitors](docs/screenshots/find-competitors.png) | ![Compare: untapped angles](docs/screenshots/compare.png) | ![Index search](docs/screenshots/search.png) |
+| ![Find competitors](docs/screenshots/find-competitors.png) | ![Compare: angles competitors may be overlooking](docs/screenshots/compare.png) | ![Index search](docs/screenshots/search.png) |
 
 ## How it works
 
@@ -163,7 +164,7 @@ npm run deploy                             # builds the dashboard, deploys Worke
 
 Durable runs use **Cloudflare Workflows** (binding `RUNS`, created on first deploy) and are built for **Workers Paid**.
 On Workers Free, set `SUBREQUEST_BUDGET` to `"48"`. `wrangler.jsonc` ships with daily caps already set (1,000
-credits-worth globally, 15 live runs per IP). Set `DEMO_MODE` to `"true"` instead for zero spend.
+credits-worth globally, 30 live runs per IP). Set `DEMO_MODE` to `"true"` instead for zero spend.
 
 ## Use it from Claude, Cursor or any MCP client
 
@@ -185,7 +186,7 @@ claude mcp add --transport http xrayads https://xrayads.com/mcp     # Claude Cod
 | Tool | What it does |
 | --- | --- |
 | `teardown_brand` | Full audit: fetch, rank, enrich, per-ad breakdown and playbook (JSON + Markdown) |
-| `compare_competitors` | Your brand vs 3–5 competitors (auto-discovered or passed): matrix and gaps |
+| `compare_competitors` | Compare up to 5 competitors (auto-discovered or passed): matrix, angles used and angles they may be overlooking |
 | `discover_competitors` | Advertisers running ads in your category, with evidence |
 | `fetch_brand_ads` · `diff_brand_ads` | Normalized ads, no AI · launched vs stopped since the last snapshot |
 | `search_profiles` | Exact Meta page / Google, LinkedIn and TikTok advertiser ids for a name |
@@ -293,6 +294,9 @@ XrayAds was built during the Fireworks Ultra-fast Buildathon (Indie track, Open 
   [AI provider](#ai-provider).
 
 ## Credits and disclosure
+
+Gap recommendations are hypotheses based on sampled competitor ads and your brand positioning. Compare does not audit
+your own advertising.
 
 - Ad library data (Meta, Google/YouTube, TikTok, LinkedIn) comes from [ScrapeCreators](https://scrapecreators.com).
 - Started during buildathon week (Dec 14–20, 2026), built with AI coding assistance as described above.

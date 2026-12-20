@@ -1311,7 +1311,7 @@ function handleCompareEvent(event: string, data: any): void {
       break;
     case 'gaps':
       setFind('gaps', data.gaps as Gap[]);
-      setFind('stageMessage', 'Writing the gap report…');
+      setFind('stageMessage', 'Writing the opportunity report…');
       break;
     case 'stage':
       if (data.stage === 'synthesizing') setFind('stageMessage', data.message);

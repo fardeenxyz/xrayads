@@ -217,34 +217,34 @@ export const DEMO_GAPS: Gap[] = [
   {
     title: 'The taste objection, owned on TikTok',
     why_open:
-      'Halcyon and Verdant both sell “greens that taste good” without ever showing the taste test. Nobody films a skeptic trying it.',
+      'Halcyon and Verdant both sell “greens that taste good” without showing a taste test in the ads we reviewed. We did not see a skeptic trying it in the sample.',
     hook_to_test: 'I made my greens-hating husband try this.',
     format: 'TikTok UGC · 0:20 · creator whitelist',
-    evidence: '0 of 4 competitors run a taste-test video; all four lead with ingredient counts or studio voiceover.',
+    evidence: 'No taste-test video appeared in the ads reviewed across the four competitors; they lead with ingredient counts or studio voiceover.',
   },
   {
     title: 'Founder-led YouTube pre-roll',
     why_open:
-      'Three of four use studio voiceover. Only Halcyon puts a founder on camera — and only in a static on Meta, never in Google pre-roll.',
+      'Three of four use studio voiceover in the ads reviewed. Only Halcyon puts a founder on camera — in a static on Meta, not in Google pre-roll.',
     hook_to_test: 'Why I put 30 plants in a scoop — and nothing else.',
     format: 'YouTube in-stream · 0:24 · founder to camera',
-    evidence: '0 of 4 competitors run founder-led video in Google/YouTube pre-roll.',
+    evidence: 'No founder-led video appeared in the Google/YouTube ads reviewed across the four competitors.',
   },
   {
     title: 'Cost-per-day vs your coffee',
     why_open:
-      'Every offer in the set is a first-order discount. Nobody frames the subscription as $1.10 a day against a $6 latte habit.',
+      'In the ads reviewed, every offer in the set is a first-order discount. We did not see the subscription framed as $1.10 a day against a $6 latte habit.',
     hook_to_test: '$1.10 a day vs your $6 latte.',
     format: 'Meta static + carousel · price anchor',
-    evidence: '4 of 4 competitors lead with % off, free add-ons or BOGO; 0 of 4 use a per-day price anchor.',
+    evidence: 'All four competitors led with % off, free add-ons or BOGO in the ads reviewed; no per-day price anchor appeared.',
   },
   {
     title: 'Proof-first carousel on Meta',
     why_open:
-      'Only Verdant runs carousels, and they sell flavours. Nobody leads with third-party lab results and what each batch is tested for.',
+      'Only Verdant runs carousels in the sample, and they sell flavours. We did not see an ad leading with third-party lab results and what each batch is tested for.',
     hook_to_test: 'The 4 things we test every batch for.',
     format: 'Meta carousel · 5 cards · lab report close-up',
-    evidence: '1 of 4 runs carousels (Verdant, flavour lineup); 0 of 4 lead with lab results.',
+    evidence: 'One of four ran carousels (Verdant, flavour lineup); no lab-result-led ad appeared in the ads reviewed.',
   },
 ];
 

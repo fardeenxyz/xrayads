@@ -729,9 +729,9 @@ export function FindCompetitors(): JSX.Element {
                   <h3 class="text-h2 font-semibold">What you'll get</h3>
                   <div class="mt-4 space-y-3.5">
                     <AsideItem title="Side-by-side comparison" body="Platforms, ad counts, top hooks, offers and formats for each competitor." />
-                    <AsideItem title="Best-performing hooks" body="The longest-running hooks from each competitor, and how many days they've been running." />
-                    <AsideItem title="Untapped angles" body="3–5 angles none of your competitors are using yet, each with a hook to try." />
-                    <AsideItem title="Shareable report" body="Copy the gap report as Markdown to share or paste anywhere." />
+                    <AsideItem title="Longest-running hooks" body="The longest-running hooks from each competitor, and how many days they've been running." />
+                    <AsideItem title="Angles they may be overlooking" body="Up to five ideas based on the ads sampled from these competitors, each with a hook to try." />
+                    <AsideItem title="Shareable report" body="Copy the comparison report as Markdown to share or paste anywhere." />
                   </div>
                   <div class="mt-4 border-t border-line pt-3.5 text-small leading-relaxed text-ink-quiet">
                     <Show when={find.discover} fallback={<>You pick up to {MAX_COMPETITORS} once the list is ready.</>}>

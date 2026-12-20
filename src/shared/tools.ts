@@ -72,7 +72,7 @@ export const TOOL_DEFS: ToolDef[] = [
     name: 'compare_competitors',
     title: 'Compare competitors',
     description:
-      'Gap analysis against your own brand: auto-discovers 3–5 competitors from your domain (unless competitors are passed), tears each one down in parallel, and returns a side-by-side comparison matrix plus 3–5 untapped angles to test next. Longevity is the winning-ad signal; spend/ROAS are never invented.',
+      'Competitor comparison: auto-discovers 3–5 competitors from your domain (unless competitors are passed), tears each one down in parallel, and returns a side-by-side matrix of platforms, ads, hooks, offers, formats and the angles each competitor uses, plus up to 5 angles they may be overlooking, each with a hook to test. Based on sampled competitor ads and your brand summary; it does not audit your own ads. Longevity is the only performance signal; spend/ROAS are never invented.',
     schema: compareInputSchema,
     annotations: { readOnlyHint: false, openWorldHint: true },
   },
@@ -169,7 +169,7 @@ export const PROMPT_DEFS: PromptDef[] = [
   {
     name: 'market-gap-scan',
     title: 'Market gap scan',
-    description: 'Discover your competitors, tear them all down, and surface the angles nobody in your set is running.',
+    description: 'Discover your competitors, tear them all down, and surface the angles they use and the angles they may be overlooking.',
     args: [
       { name: 'my_domain', description: 'Your own domain or brand', required: true },
       { name: 'competitors', description: 'Optional comma-separated competitors to skip discovery', required: false },
@@ -180,8 +180,8 @@ export const PROMPT_DEFS: PromptDef[] = [
         '',
         'Then present:',
         '1. **The competitive set** — who was compared and why, with ads indexed per brand.',
-        '2. **Side-by-side read** — platforms active, longest-running hook, core offer and dominant format per competitor.',
-        '3. **The gaps** — each untapped angle with the evidence that it is open, a hook to test, and the format to run it in.',
+        '2. **Side-by-side read** — platforms active, longest-running hook, angles used, core offer and dominant format per competitor.',
+        '3. **The opportunities** — each angle the competitors may be overlooking, with the evidence from the sampled ads, a hook to test, and the format to run it in. Say plainly that these are based on sampled competitor ads and the user\'s homepage summary, not on the user\'s own ads.',
         '4. **What to do this week** — rank the gaps by effort vs. likely upside and name the first creative to brief.',
         '',
         'Every claim must trace back to the tool result. Days running and ad counts are the only performance signals available; never estimate spend, ROAS or conversions.',
