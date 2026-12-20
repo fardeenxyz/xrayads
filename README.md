@@ -288,8 +288,9 @@ tests/            Vitest suite
 
 XrayAds was built during the Fireworks Ultra-fast Buildathon (Indie track, Open + closed models):
 
-- **Coding agent.** Claude Code planned, implemented and tested the worker, client and migrations, including the browser
-  tests, running on [Fireworks Nexus](https://docs.fireworks.ai/nexus) (Nexus Auto, Open + closed models).
+- **Coding agent and models.** Claude Code was the coding agent; [Fireworks Nexus](https://docs.fireworks.ai/nexus) on
+  the Nexus Auto option (open and closed models) supplied the models that planned, implemented and tested the worker,
+  client and migrations, including the browser tests.
 - **Review.** Independent design and code-review passes after every feature; their findings (run-reuse races,
   credit-spend paths, identity edge cases) are fixed in the code.
 - **At runtime.** The app's AI goes through one OpenAI-compatible client ([`ai.ts`](src/worker/core/ai.ts)). The hosted demo
