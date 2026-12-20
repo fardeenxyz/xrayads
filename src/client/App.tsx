@@ -547,14 +547,14 @@ function Insight(): JSX.Element {
           .{' '}
         </Show>
         <Show when={fresh() > 0} fallback={<>No new ads in the last 30 days. </>}>
-          <b class="font-mono font-semibold">{fresh()}</b> launched in the last 30 days{fresh() >= 5 ? ', so they are actively testing new creative' : ''}.{' '}
+          <b class="font-mono font-semibold">{fresh()}</b> launched in the last 30 days.{' '}
         </Show>
         <Show when={longest()?.days_running}>
           {(days) => (
             <>
               Their longest-running ad has been live for <b class="font-semibold">{humanDuration(days())}</b>
               {since() ? ` (since ${since()})` : ''}
-              {longestLine() ? <>: “{longestLine()}”</> : null} — a strong sign it works.
+              {longestLine() ? <>: “{longestLine()}”</> : null}.
             </>
           )}
         </Show>

@@ -210,7 +210,7 @@ function ApiSheet(): JSX.Element {
             {/* Flat note on purpose: ground fill, no card shadow. */}
             <Card class="bg-ground shadow-none">
               <CardContent class="p-5 text-small text-ink-quiet">
-                <b class="font-semibold text-ink">Data honesty.</b> Longevity (days running) is the winning-ad signal. XrayAds never returns spend, impressions, ROAS or conversions — platforms rarely expose them, and we will not estimate them.
+                <b class="font-semibold text-ink">Data honesty.</b> Longevity (days running) shows what advertisers keep paying for — not proof of return. XrayAds never returns spend, impressions, ROAS or conversions — platforms rarely expose them, and we will not estimate them.
               </CardContent>
             </Card>
           </div>

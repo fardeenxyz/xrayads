@@ -205,7 +205,7 @@ All controls are built on the solid-ui primitives in `src/client/components/ui/`
 - **No eyebrow / kicker text.** Ever. Headings carry themselves; labels inside cards are sentence-case `text-small font-semibold text-ink-quiet`.
 - **Vendor-neutral product UI.** The product never mentions AI vendors, data providers, caches or infrastructure ("Fireworks", "ScrapeCreators", "Cloudflare", "D1", "cached", "indexed"). Attribution lives in `README.md`.
 - **Plain-language notices & errors.** Notices say what happened to the user's results in plain words — "Saved results are unavailable (…) — continuing without them.", "Every competitor teardown failed — check your API keys and try again." A short technical detail may follow in parentheses for debugging, prefixed neutrally: `AI 401: …`, never the provider name. Cache wording is internal only (API fields such as `cache.hit` are fine; rendered copy is not).
-- **Plain words, sentence case.** "Audit Competitor", "Find My Competitors", "Running 214 days", "Top 3 winning hooks".
+- **Plain words, sentence case.** "Audit Competitor", "Find My Competitors", "Running 214 days", "Top 3 longest-running hooks".
 - **Data honesty.** Longevity = days running. Say "longevity is the signal — no estimated spend or ROAS". Never present spend, impressions, ROAS or conversions.
 - **Demo mode** is one quiet line: "Demo data — sample brands and ads for preview. Turn Demo Mode off to fetch live results."
 - **Numbers in mono**: `Running 214 days`, `24 ads → 1 brief`, `214d`.

@@ -383,7 +383,7 @@ export function buildTeardownMarkdown(r: TeardownResult): string {
   lines.push(
     `> ${r.total_ads} ads · ${r.platforms.filter((p) => p.status === 'ok').length} of ${r.platforms.length} platforms returned ads · fetched ${r.fetched_at} · mode: ${r.mode}`,
   );
-  lines.push('> Longevity (days running) is the winning-ad signal. No spend, impressions, ROAS or conversions are estimated.');
+  lines.push('> Longevity (days running) shows sustained investment — not proof of return. No spend, impressions, ROAS or conversions are estimated.');
   lines.push('');
   lines.push(`## ${r.playbook.headline}`);
   if (r.playbook.summary) {
@@ -400,7 +400,7 @@ export function buildTeardownMarkdown(r: TeardownResult): string {
   lines.push('### Platform mix');
   for (const p of r.playbook.platform_mix) lines.push(`- ${platformLabel(p.platform)}: ${p.ads} ad${p.ads === 1 ? '' : 's'} (${p.share}%)`);
   lines.push('');
-  lines.push('### Top winning hooks (longest running)');
+  lines.push('### Longest-running hooks');
   if (r.playbook.top_hooks.length) for (const h of r.playbook.top_hooks) lines.push(mdHook(h));
   else lines.push('- No hooks could be extracted.');
   lines.push('');

@@ -28,7 +28,7 @@ Typical workflows:
 - "Keep an eye on ridgelinesupply.com" → track_brand (re-checked by a scheduled refresh, no AI calls); "What's new this week?" → whats_new (0 credits)
 - "Which saved ads mention free shipping?" / "longest-running hooks we've seen" → search_ads (0 credits: searches every ad already saved, across brands)
 
-Data honesty: longevity (days running) is the winning-ad signal. Never present spend, impressions, ROAS or conversions as facts — the tools never return them. Some platforms legitimately return zero ads for a brand (LinkedIn skews B2B; TikTok Ad Library coverage varies by region); report coverage per platform instead of treating it as an error.`;
+Data honesty: longevity (days running) shows sustained investment, not proof of return. Never present spend, impressions, ROAS or conversions as facts — the tools never return them. Some platforms legitimately return zero ads for a brand (LinkedIn skews B2B; TikTok Ad Library coverage varies by region); report coverage per platform instead of treating it as an error.`;
 
 async function dispatch(engine: Engine, name: ToolName, args: unknown, env: Env) {
   switch (name) {

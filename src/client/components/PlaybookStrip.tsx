@@ -97,7 +97,7 @@ export function PlaybookStrip(): JSX.Element {
 
               {/* Top 3 hooks */}
               <div class="xl:border-l xl:border-line xl:pl-6">
-                <div class="mb-3 text-small font-semibold text-ink-quiet">Top 3 winning hooks · longest running</div>
+                <div class="mb-3 text-small font-semibold text-ink-quiet">Top 3 longest-running hooks</div>
                 <Show when={playbook().top_hooks.length > 0} fallback={<p class="text-small text-ink-quiet">No hooks could be extracted from the analyzed ads.</p>}>
                   <For each={playbook().top_hooks}>
                     {(h, i) => (
