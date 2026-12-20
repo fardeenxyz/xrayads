@@ -397,6 +397,8 @@ export interface BrandListRow {
   tracked: boolean;
   /** Ads new to the index in the last 7 days (see newAdSql). */
   new_ads_7d: number;
+  /** Ads currently running (status = active). */
+  active_ads: number;
   profiles: BrandProfiles | null;
 }
 
@@ -406,14 +408,16 @@ export async function listRecentBrands(db: D1Database, limit = 12, nowMs = Date.
   const { results } = await db
     .prepare(
       `SELECT br.id, br.query, br.domain, br.display_name, br.last_fetched_at, br.last_refreshed_at, br.tracked, br.profiles_json,
-              (SELECT COUNT(*) FROM ads a WHERE a.brand_id = br.id AND ${newAdSql()}) AS new_ads_7d
+              (SELECT COUNT(*) FROM ads a WHERE a.brand_id = br.id AND ${newAdSql()}) AS new_ads_7d,
+              (SELECT COUNT(*) FROM ads a WHERE a.brand_id = br.id AND a.status = 'active') AS active_ads
        FROM brands br
-       WHERE br.last_fetched_at IS NOT NULL OR br.tracked = 1
+       WHERE (br.last_fetched_at IS NOT NULL OR br.tracked = 1)
+         AND (br.tracked = 1 OR EXISTS (SELECT 1 FROM ads a WHERE a.brand_id = br.id AND a.status = 'active'))
        ORDER BY br.tracked DESC, br.last_fetched_at DESC
        LIMIT ?`,
     )
     .bind(w.since, w.launchedAfter, limit)
-    .all<BrandRow & { last_refreshed_at: string | null; new_ads_7d: number }>();
+    .all<BrandRow & { last_refreshed_at: string | null; new_ads_7d: number; active_ads: number }>();
   return (results ?? []).map((r) => ({
     id: r.id,
     query: r.query,
@@ -423,6 +427,7 @@ export async function listRecentBrands(db: D1Database, limit = 12, nowMs = Date.
     last_refreshed_at: r.last_refreshed_at ?? null,
     tracked: r.tracked === 1,
     new_ads_7d: Number(r.new_ads_7d) || 0,
+    active_ads: Number(r.active_ads) || 0,
     profiles: (() => {
       try {
         return r.profiles_json ? (JSON.parse(r.profiles_json) as BrandProfiles) : null;

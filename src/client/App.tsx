@@ -121,9 +121,10 @@ function Dashboard(props: { onHome: () => void }): JSX.Element {
   });
 
   return (
-    <div class="min-h-screen">
+    <div class="flex min-h-screen flex-col">
       <TopBar onHome={props.onHome} />
-      <main class="mx-auto w-full max-w-[1360px] px-5 pb-2 sm:px-10">
+      <main class="mx-auto flex w-full max-w-[1360px] flex-1 flex-col px-5 pb-2 sm:px-10">
+        <div class="flex-1">
         <Show when={app.route() !== '/app/brands' && app.route() !== SEARCH_PATH}>
           <CommandBar />
         </Show>
@@ -151,6 +152,7 @@ function Dashboard(props: { onHome: () => void }): JSX.Element {
           <BrandsPage />
         </Show>
         </Show>
+        </div>
         <Footer />
       </main>
       <AdDrawer />
@@ -942,6 +944,7 @@ interface RecentBrand {
   domain: string | null;
   display_name: string | null;
   last_fetched_at: string | null;
+  active_ads?: number;
 }
 
 /** Brands already in the index: one click reopens a recent audit for free (or refreshes an older one). */
@@ -950,7 +953,8 @@ function RecentAudits(): JSX.Element {
   onMount(async () => {
     try {
       const res = await apiGet<{ brands?: RecentBrand[] }>('/api/brands');
-      setList((res.brands ?? []).filter((b) => b.last_fetched_at).slice(0, 8));
+      // Only brands with ads running now: a brand whose ads all stopped is not a useful one-click demo.
+      setList((res.brands ?? []).filter((b) => b.last_fetched_at && (b.active_ads ?? 1) > 0).slice(0, 8));
     } catch {
       setList([]);
     }
