@@ -90,7 +90,7 @@ function ApiSheet(): JSX.Element {
         <SheetTitle class="sr-only">API &amp; MCP</SheetTitle>
         {/* pr-14 keeps the title clear of the sheet's 34px close button */}
         <div class="border-b border-line px-6 py-5 pr-14">
-          <h2 class="text-h2 font-semibold">API &amp; MCP — one engine, four surfaces</h2>
+          <h2 class="text-h2 font-semibold">API &amp; MCP</h2>
         </div>
 
         <Tabs defaultValue="mcp" class="flex min-h-0 flex-1 flex-col">
@@ -109,7 +109,7 @@ function ApiSheet(): JSX.Element {
               <section>
                 <h3 class="text-body font-semibold">Remote MCP server (Streamable HTTP)</h3>
                 <p class="mt-1 text-small text-ink-quiet">
-                  Add this URL to Claude, Cursor or Codex. Same five tools and three prompts as the dashboard — no install, no API key juggling.
+                  Add this URL to Claude, Cursor or Codex. Same tools and prompts as the dashboard, with nothing to install.
                 </p>
                 <div class="mt-3">
                   <CodeBlock code={mcpUrl()} />

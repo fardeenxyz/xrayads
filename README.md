@@ -169,6 +169,8 @@ credits-worth globally, 12 live runs per IP). Set `DEMO_MODE` to `"true"` instea
 
 The remote MCP server is at **`https://xrayads.frdn.workers.dev/mcp`** (Streamable HTTP, stateless). Locally it's `http://localhost:8787/mcp`.
 
+![The API & MCP sheet in the dashboard, with the MCP URL and config](docs/screenshots/mcp.png)
+
 ```bash
 claude mcp add --transport http xrayads https://xrayads.frdn.workers.dev/mcp     # Claude Code
 ```
