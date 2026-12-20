@@ -169,7 +169,7 @@ Secrets go in `.dev.vars` locally and in `wrangler secret put` in production. Pu
 | `CACHE_TTL_HOURS` | `24` | Ad-list freshness and the reopen window |
 | `SUBREQUEST_BUDGET` | `400` in `wrangler.jsonc` (code default 48) | External calls one run may plan. Use 48 on Workers Free. |
 | `LIVE_DAILY_CREDIT_LIMIT` | `1000` in `wrangler.jsonc` (code default 0 = off) | Global daily cap in credits-worth |
-| `LIVE_DAILY_IP_RUN_LIMIT`, `LIVE_DAILY_IP_SEARCH_LIMIT` | `12`, `40` in `wrangler.jsonc` (code default 0 = off) | Per-IP daily caps |
+| `LIVE_DAILY_IP_RUN_LIMIT`, `LIVE_DAILY_IP_SEARCH_LIMIT` | `15`, `40` in `wrangler.jsonc` (code default 0 = off) | Per-IP daily caps |
 | `ADMIN_KEY` | — | Secret. Owner bypass for the per-IP and burst limits. Also salts the IP hashes. |
 | `TRACKED_REFRESH_ENABLED`, `TRACKED_REFRESH_MAX_BRANDS` | `1`, `5` in `wrangler.jsonc` (code default off, 3) | Daily cron refresh of tracked brands |
 | `DIGEST_WEBHOOK_URL` | — | Optional Slack-compatible webhook for the tracked-brand digest |

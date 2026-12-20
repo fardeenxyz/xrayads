@@ -145,6 +145,9 @@ async function chat(
             }
           : {}),
         ...(isOpenRouter ? { plugins: [{ id: 'response-healing' }] } : {}),
+        // JSON extraction and synthesis don't need deep reasoning; a low effort keeps reasoning models from
+        // spending the whole max_tokens budget thinking and returning no JSON at all.
+        ...(isOpenRouter && !search ? { reasoning: { effort: 'low' } } : {}),
         ...(isOpenRouter && cfg.providerSort ? { provider: { sort: cfg.providerSort } } : {}),
       }),
       // A searching call waits on the search provider too.
@@ -405,7 +408,8 @@ export async function synthesizeGaps(cfg: RuntimeConfig, apiKey: string, myDomai
     user: buildGapsPrompt(myDomain, summary, competitorBriefs),
     schema: gapsSchema,
     label: 'gaps',
-    maxTokens: 1400,
+    // Five competitors' evidence is a big prompt; leave room for reasoning plus the JSON.
+    maxTokens: 3600,
     temperature: 0.4,
   });
   return { gaps: res.data.gaps, latency_ms: res.latency_ms };

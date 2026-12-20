@@ -43,7 +43,7 @@
     // find competitors 40, comparison 80, profile lookup 4, brief 1 (src/worker/limits.ts → OP_CREDITS).
     "LIVE_DAILY_CREDIT_LIMIT": "1000",
     // Live runs per IP (IPv6: per /64) per UTC day: an audit counts as 1, find competitors as 2, a comparison as 4.
-    "LIVE_DAILY_IP_RUN_LIMIT": "12",
+    "LIVE_DAILY_IP_RUN_LIMIT": "15",
     // Live profile lookups + creative briefs per IP per UTC day.
     "LIVE_DAILY_IP_SEARCH_LIMIT": "40",
     // Daily Cron: refresh tracked brands (paid ad-list fetches, no AI), at most this many brands per day ("0" = off).

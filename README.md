@@ -163,7 +163,7 @@ npm run deploy                             # builds the dashboard, deploys Worke
 
 Durable runs use **Cloudflare Workflows** (binding `RUNS`, created on first deploy) and are built for **Workers Paid**.
 On Workers Free, set `SUBREQUEST_BUDGET` to `"48"`. `wrangler.jsonc` ships with daily caps already set (1,000
-credits-worth globally, 12 live runs per IP). Set `DEMO_MODE` to `"true"` instead for zero spend.
+credits-worth globally, 15 live runs per IP). Set `DEMO_MODE` to `"true"` instead for zero spend.
 
 ## Use it from Claude, Cursor or any MCP client
 
