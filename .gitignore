@@ -1,0 +1,26 @@
+# dependencies and build output
+node_modules/
+dist/
+coverage/
+
+# Cloudflare local state (local D1, Workflows, caches)
+.wrangler/
+
+# secrets: never commit real keys
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+*.pem
+*.local
+
+# editor / OS / agent working files
+.DS_Store
+.vscode/
+.idea/
+.claude/
+
+# logs
+npm-debug.log*
+*.log

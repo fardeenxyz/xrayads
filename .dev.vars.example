@@ -1,0 +1,55 @@
+# XrayAds local settings. Copy to `.dev.vars` (gitignored) and fill in. Never commit `.dev.vars`.
+# In production, set secrets with `npx wrangler secret put <NAME>` and plain vars in wrangler.jsonc → "vars".
+
+# ── Mode ────────────────────────────────────────────────────────────────────────────────
+# true  = the whole product runs on fictional demo brands. No keys, no spend.
+# false = live ad-library data and live AI. Needs SCRAPECREATORS_API_KEY plus an AI key below.
+#         If a key is missing, requests fall back to demo data and say so.
+DEMO_MODE=true
+
+# ── Ad-library data (required for live mode) ────────────────────────────────────────────
+# https://scrapecreators.com: one key covers the Meta, Google, LinkedIn and TikTok ad libraries.
+SCRAPECREATORS_API_KEY=
+
+# ── AI provider: OpenRouter (default) ───────────────────────────────────────────────────
+# https://openrouter.ai/keys
+OPENROUTER_API_KEY=
+# Default model (any OpenRouter slug works):
+# AI_MODEL=deepseek/deepseek-v4.1-flash-1214
+# Optional: comma-separated backup models, tried in order if the primary model errors.
+# AI_FALLBACK_MODELS=
+# Optional: OpenRouter provider routing: throughput | latency | price
+# AI_PROVIDER_SORT=
+
+# ── Optional alternative AI providers ───────────────────────────────────────────────────
+# Each provider only ever receives its own key. An unknown AI_PROVIDER is a config error, not a silent switch.
+# Web search in "Find competitors" is OpenRouter-only. Other providers use ad-library search alone.
+#
+# Fireworks:
+# AI_PROVIDER=fireworks
+# FIREWORKS_API_KEY=
+# FIREWORKS_MODEL=accounts/fireworks/models/deepseek-v4p1-flash-1214
+#
+# Any other OpenAI-compatible /chat/completions endpoint (all three required):
+# AI_PROVIDER=custom
+# AI_BASE_URL=https://your-endpoint.example/v1
+# AI_API_KEY=
+# AI_MODEL=
+
+# ── Public-deployment guardrails (wrangler.jsonc sets these; 0 = no cap) ────────────────────────
+# Caps for a shared deployment. Leave unset (0 = off) when self-hosting for yourself.
+# LIVE_DAILY_CREDIT_LIMIT=1000    # global credits-worth of live work per UTC day
+# LIVE_DAILY_IP_RUN_LIMIT=12      # live audits / compares / discovers per IP per day
+# LIVE_DAILY_IP_SEARCH_LIMIT=40   # live profile lookups + briefs per IP per day
+# ADMIN_KEY=                      # owner bypass: send header `x-xrayads-key: <ADMIN_KEY>`
+
+# ── Tracked brands (optional; used by the daily Cron Trigger) ───────────────────────────
+# TRACKED_REFRESH_ENABLED=0       # 1 = refresh tracked brands daily (ad lists only, no AI)
+# TRACKED_REFRESH_MAX_BRANDS=3
+# DIGEST_WEBHOOK_URL=             # Slack-compatible webhook for the "what's new" digest
+
+# ── Tuning (optional) ───────────────────────────────────────────────────────────────────
+# AI_CONCURRENCY=8                # parallel AI calls (1–16)
+# CACHE_TTL_HOURS=24              # how long fetched ads count as fresh
+# SUBREQUEST_BUDGET=400           # external calls one run may plan (use 48 on Workers Free)
+# DEMO_LATENCY=1                  # demo-mode latency multiplier (0 = instant)
