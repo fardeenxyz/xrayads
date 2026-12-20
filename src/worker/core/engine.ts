@@ -2166,12 +2166,16 @@ function competitorNeed(plan: ScopePlan, maxAds: number): number {
     maxAds,
   );
   const unanalyzed = top.filter((a) => !a.analysis).length;
-  // The playbook, plus one breakdown and up to ~two enrichment lookups per ad that still needs one.
-  return COST.ai + unanalyzed * (COST.ai + 2);
+  // The playbook, plus per ad that still needs one: the breakdown, a detail lookup and a landing page (2 units).
+  return COST.ai + unanalyzed * (COST.ai + COST.detail + COST.page);
 }
 
-/** Split `total` across needs, smallest first, never giving anyone more than an equal share of what's left. */
-function waterFill(total: number, needs: number[]): number[] {
+/**
+ * Split `total` across needs, smallest first, never giving anyone more than an equal share of what's left.
+ * Whatever is left once every need is covered is spread equally as headroom: needs are estimates, and an unused
+ * slice is returned to the parent when its competitor finishes (SubrequestBudget.close).
+ */
+export function waterFill(total: number, needs: number[]): number[] {
   const shares = needs.map(() => 0);
   const order = needs.map((_, i) => i).sort((a, b) => needs[a]! - needs[b]!);
   let left = Math.max(0, total);
@@ -2181,6 +2185,10 @@ function waterFill(total: number, needs: number[]): number[] {
     shares[i] = give;
     left -= give;
     count--;
+  }
+  if (needs.length > 0 && left > 0) {
+    const extra = Math.floor(left / needs.length);
+    if (extra > 0) for (let i = 0; i < shares.length; i++) shares[i]! += extra;
   }
   return shares;
 }

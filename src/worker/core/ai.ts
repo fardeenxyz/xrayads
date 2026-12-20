@@ -76,19 +76,23 @@ interface ChatResult {
   citations: WebCitation[];
   /** Web searches the provider reports for this call (0 when none ran or none was asked for). */
   searches: number;
+  /** Why the provider stopped generating (e.g. "stop", "length"). */
+  finish_reason?: string;
+  /** True when `content` was empty and the text came from a reasoning field instead (prose, not an answer). */
+  reasoning_only: boolean;
 }
 
 /** Some models return content as an array of parts, or put the answer in a reasoning field. Handle all three. */
-function extractMessageText(message: { content?: unknown; reasoning_content?: unknown; reasoning?: unknown } | undefined): string {
+function extractMessageText(message: { content?: unknown; reasoning_content?: unknown; reasoning?: unknown } | undefined): { text: string; reasoningOnly: boolean } {
   const asText = (v: unknown): string => {
     if (typeof v === 'string') return v;
     if (Array.isArray(v)) return v.map((p) => (typeof p === 'string' ? p : typeof (p as { text?: unknown })?.text === 'string' ? (p as { text: string }).text : '')).join('');
     return '';
   };
   const direct = asText(message?.content).trim();
-  if (direct) return direct;
+  if (direct) return { text: direct, reasoningOnly: false };
   const reasoning = asText(message?.reasoning_content).trim() || asText(message?.reasoning).trim();
-  return reasoning;
+  return { text: reasoning, reasoningOnly: reasoning.length > 0 };
 }
 
 function extractJson(text: string): string {
@@ -166,7 +170,10 @@ async function chat(
   }
   let payload: {
     model?: string;
-    choices?: { message?: { content?: unknown; reasoning_content?: unknown; reasoning?: unknown; annotations?: unknown } }[];
+    choices?: {
+      message?: { content?: unknown; reasoning_content?: unknown; reasoning?: unknown; annotations?: unknown };
+      finish_reason?: unknown;
+    }[];
     usage?: { server_tool_use?: { web_search_requests?: unknown } };
   };
   try {
@@ -176,11 +183,12 @@ async function chat(
     throw new AiError('The AI service returned an unreadable reply', res.status);
   }
   const message = payload.choices?.[0]?.message;
-  const content = extractMessageText(message);
+  const { text: content, reasoningOnly } = extractMessageText(message);
   if (!content) {
     logAiFailure('empty completion', bodyText);
     throw new AiError('The AI service returned an empty reply', res.status);
   }
+  const finishReason = typeof payload.choices?.[0]?.finish_reason === 'string' ? payload.choices[0].finish_reason : undefined;
   // With OpenRouter model fallbacks the model that actually answered may differ from the requested one.
   const served = typeof payload.model === 'string' && payload.model ? payload.model : undefined;
   const citations: WebCitation[] = [];
@@ -193,7 +201,7 @@ async function chat(
   }
   const reported = Number(payload.usage?.server_tool_use?.web_search_requests ?? 0);
   const searches = Number.isFinite(reported) && reported > 0 ? reported : search && citations.length > 0 ? 1 : 0;
-  return { text: content, latency_ms, served_model: served, citations, searches };
+  return { text: content, latency_ms, served_model: served, citations, searches, finish_reason: finishReason, reasoning_only: reasoningOnly };
 }
 
 /** Prefer the model OpenRouter actually served (fallbacks may switch it); Fireworks echoes the requested id. */
@@ -221,20 +229,26 @@ export async function aiJson<T>(
   const parsed = tryParse(first.text, opts.schema);
   if (parsed.ok) return { data: parsed.value, latency_ms: first.latency_ms, model: servedModel(cfg, first.served_model), ...grounding };
 
-  // One repair attempt with the validation error attached.
+  // Reasoning models can spend the whole token budget thinking: `content` comes back empty and the only text is
+  // the reasoning field. Don't feed that prose back as an assistant turn — ask again with room for the answer.
+  const starved = first.reasoning_only || first.finish_reason === 'length';
+  const retryTokens = starved ? Math.max(maxTokens * 2, 1400) : maxTokens;
   const repair: ChatMessage[] = [
     ...messages,
-    { role: 'assistant', content: first.text.slice(0, 1500) },
+    ...(first.reasoning_only ? [] : [{ role: 'assistant' as const, content: first.text.slice(0, 1500) }]),
     {
       role: 'user',
-      content: `That reply could not be used (${parsed.error}). Reply again with ONLY a valid JSON object for "${opts.label}".`,
+      content: `Your previous reply could not be used as JSON (${parsed.error}). Reply with ONLY one valid JSON object for "${opts.label}". No explanation, no commentary, no markdown fences. Start with { and end with }.`,
     },
   ];
   // The repair only reformats the first answer — it never runs (or pays for) another web search.
-  const second = await chat(cfg, apiKey, repair, { maxTokens, temperature: 0, signal: opts.signal });
+  const second = await chat(cfg, apiKey, repair, { maxTokens: retryTokens, temperature: 0, signal: opts.signal });
   const parsed2 = tryParse(second.text, opts.schema);
   if (parsed2.ok) return { data: parsed2.value, latency_ms: first.latency_ms + second.latency_ms, model: servedModel(cfg, second.served_model ?? first.served_model), ...grounding };
-  logAiFailure(`${opts.label} failed validation`, parsed2.error);
+  logAiFailure(
+    `${opts.label} failed validation`,
+    `${parsed2.error} (finish=${second.finish_reason ?? '?'}, reasoningOnly=${second.reasoning_only ? 'yes' : 'no'}, maxTokens=${retryTokens})`,
+  );
   throw new AiError("The AI reply couldn't be used");
 }
 
@@ -340,7 +354,7 @@ export async function synthesizePlaybook(cfg: RuntimeConfig, apiKey: string, bra
     user: buildPlaybookPrompt(brandName, ads),
     schema: playbookSynthesisSchema,
     label: 'playbook',
-    maxTokens: 900,
+    maxTokens: 1800,
     temperature: 0.3,
   });
   return { synthesis: res.data, latency_ms: res.latency_ms };
