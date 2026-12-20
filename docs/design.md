@@ -195,7 +195,7 @@ All controls are built on the solid-ui primitives in `src/client/components/ui/`
 - Sizes: 12 / 13 / 14 / 15 / 16px; stroke width 1.4–1.7; round caps and joins.
 - **PlatformIcon** (`Icons.tsx`) renders the official brand marks in their brand colors: Meta blue loop, Google four-color G, TikTok cyan/red/black note, LinkedIn blue "in" tile. Use it wherever a platform name appears — never a colored dot.
 - Colored dots (6px) are for status only (running, notices, live).
-- The **XrayAds mark** is a rounded ink square with a white lens and a cobalt scan line (`Logo`).
+- The **XrayAds mark** is a rounded cobalt square with a white lens and a light-blue scan line (`Logo`).
 - **SiteIcon** — competitor favicons in a `rounded-md border border-line bg-surface` tile over a colored-initials tile (`avatarColor` / `initialsOf`). Source order: Google's favicon service (`https://t2.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://<domain>&size=64`, which 404s for domains without an icon), then the domain's own `/favicon.ico`; if both fail or take longer than 5s the initials tile stays. No API key and no logo CDN. Used in the competitor editor and the compare matrix header.
 
 ---

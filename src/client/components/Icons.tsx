@@ -49,10 +49,10 @@ export function Logo(props: { size?: number }): JSX.Element {
   const s = props.size ?? 28;
   return (
     <svg width={s} height={s} viewBox="0 0 28 28" aria-hidden="true">
-      <rect width="28" height="28" rx="8" fill="#121316" />
+      <rect width="28" height="28" rx="8" fill="#2447FF" />
       <circle cx="12.5" cy="12.5" r="5.4" stroke="#fff" stroke-width="2" fill="none" />
       <path d="M16.6 16.6L21 21" stroke="#fff" stroke-width="2" stroke-linecap="round" />
-      <path d="M9.6 12.5h5.8" stroke="#2447FF" stroke-width="2" stroke-linecap="round" />
+      <path d="M9.6 12.5h5.8" stroke="#8FA2FF" stroke-width="2" stroke-linecap="round" />
     </svg>
   );
 }

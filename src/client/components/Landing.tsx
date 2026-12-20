@@ -68,7 +68,7 @@ export function Landing(props: { onOpen: () => void }): JSX.Element {
   return (
     <div class="min-h-screen">
       {/* nav */}
-      <header class="mx-auto flex h-18 max-w-[1200px] items-center gap-6 px-5 sm:px-8">
+      <header class="mx-auto flex h-18 max-w-[1360px] items-center gap-6 px-5 sm:px-10">
         <a href="/" class="flex items-center gap-2.5 text-h3 font-bold" onClick={(e) => e.preventDefault()}>
           <Logo size={30} /> XrayAds
         </a>
@@ -86,7 +86,7 @@ export function Landing(props: { onOpen: () => void }): JSX.Element {
         </div>
       </header>
 
-      <main class="mx-auto max-w-[1200px] px-5 sm:px-8">
+      <main class="mx-auto max-w-[1360px] px-5 sm:px-10">
         {/* hero */}
         <section class="pt-14 pb-10 text-center sm:pt-20">
           <h1 class="mx-auto max-w-[820px] text-display font-bold text-balance">
@@ -182,10 +182,13 @@ export function Landing(props: { onOpen: () => void }): JSX.Element {
           </div>
         </section>
 
-        {/* closing */}
-        <section class="pt-16 sm:pt-24">
-          <div class="rounded-xl bg-ink px-6 py-12 text-center text-white sm:px-10 sm:py-16">
-            <h2 class="mx-auto max-w-[560px] text-h1 font-bold text-balance">Try it on a competitor.</h2>
+      </main>
+
+      {/* closing + footer: one full-width ink band */}
+      <footer class="mt-16 bg-ink text-white sm:mt-24">
+        <div class="mx-auto max-w-[1360px] px-5 sm:px-10">
+          <div class="py-16 text-center sm:py-24">
+            <h2 class="mx-auto max-w-[600px] text-h1 font-bold text-balance">Try it on a competitor.</h2>
             <p class="mx-auto mt-3 max-w-[480px] text-body leading-relaxed text-ink-faint">
               The hosted demo is free with daily limits. Clone the repo to run it with your own keys.
             </p>
@@ -198,23 +201,71 @@ export function Landing(props: { onOpen: () => void }): JSX.Element {
               </a>
             </div>
           </div>
-        </section>
 
-        {/* footer */}
-        <footer class="mt-16 flex flex-wrap items-start justify-between gap-6 border-t border-line py-8 text-small text-ink-quiet">
-          <div class="flex items-center gap-2.5">
-            <Logo size={26} />
-            <b class="font-semibold text-ink">XrayAds</b>
+          <div class="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-white/10 py-12 sm:grid-cols-[1.6fr_1fr_1fr_1fr]">
+            <div class="col-span-2 sm:col-span-1">
+              <div class="flex items-center gap-2.5">
+                <Logo size={28} />
+                <b class="text-h3 font-bold">XrayAds</b>
+              </div>
+              <p class="mt-3 max-w-[240px] text-small leading-relaxed text-ink-faint">See every ad your competitors are running.</p>
+            </div>
+            <FooterCol
+              title="Product"
+              links={[
+                { label: 'Audit', href: '/app' },
+                { label: 'Find competitors', href: '/app/competitors' },
+                { label: 'Search', href: '/app/search' },
+                { label: 'Brands', href: '/app/brands' },
+              ]}
+            />
+            <FooterCol
+              title="Developers"
+              links={[
+                { label: 'MCP server', href: '#surfaces' },
+                { label: 'REST API', href: '#surfaces' },
+                { label: 'GitHub', href: REPO_URL, external: true },
+              ]}
+            />
+            <FooterCol
+              title="Built with"
+              links={[
+                { label: 'ScrapeCreators', href: 'https://scrapecreators.com', external: true },
+                { label: 'Cloudflare Workers', href: 'https://workers.cloudflare.com', external: true },
+                { label: 'OpenRouter', href: 'https://openrouter.ai', external: true },
+              ]}
+            />
           </div>
-          <p class="max-w-[420px] leading-relaxed">
-            Longevity is the only performance signal we show. We never estimate spend, impressions or ROAS.
-          </p>
-          <div class="flex gap-5">
-            <a href={REPO_URL} target="_blank" rel="noopener noreferrer" class={cn(buttonVariants({ variant: 'link', size: 'xs' }))}>GitHub</a>
-            <Button variant="link" size="xs" onClick={props.onOpen}>Dashboard</Button>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 py-6 text-small text-ink-faint">
+            <span>© 2026 XrayAds · open source under MIT</span>
+            <span class="font-mono text-micro">4 ad libraries · one teardown</span>
           </div>
-        </footer>
-      </main>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+function FooterCol(props: { title: string; links: { label: string; href: string; external?: boolean }[] }): JSX.Element {
+  return (
+    <div>
+      <div class="text-small font-semibold text-white">{props.title}</div>
+      <ul class="mt-3.5 grid list-none gap-2.5 p-0">
+        <For each={props.links}>
+          {(l) => (
+            <li>
+              <a
+                href={l.href}
+                {...(l.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                class="text-small text-ink-faint transition-colors hover:text-white"
+              >
+                {l.label}
+              </a>
+            </li>
+          )}
+        </For>
+      </ul>
     </div>
   );
 }

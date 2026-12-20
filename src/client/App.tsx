@@ -988,8 +988,12 @@ function RecentAudits(): JSX.Element {
 function Footer(): JSX.Element {
   return (
     <footer class="mt-11 flex flex-wrap items-center justify-between gap-3 border-t border-line pb-9 pt-5 text-small text-ink-quiet">
-      <div>XrayAds — open-source competitor ad teardowns.</div>
-      <div>Longevity is the signal · no estimated spend or ROAS</div>
+      <div class="flex items-center gap-2">
+        <Logo size={18} /> XrayAds · open source under MIT
+      </div>
+      <a href="https://github.com/fardeenxyz/xrayads" target="_blank" rel="noopener noreferrer" class="hover:text-ink">
+        GitHub
+      </a>
     </footer>
   );
 }
