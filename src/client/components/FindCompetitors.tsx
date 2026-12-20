@@ -1,6 +1,7 @@
 import { For, Show, createSignal, type JSX } from 'solid-js';
 import type { BrandSummary, CompetitorMatch, CompetitorSuggestion, DiscoverPreview } from '../../shared/types';
 import { countryName } from '../../shared/countries';
+import { displayNameFromInput } from '../../shared/format';
 import { MAX_COMPETITORS, addCompetitor, app, clearRunInUrl, discoverLive, find, includedCompetitors, removeCompetitor, resetFind, runCompare, runDiscover, setCompetitorIncluded, setCompetitorProfiles, setFind, type CompetitorProgress } from '../lib/store';
 import type { BrandProfiles } from '../../shared/types';
 import { ProfilePicker, pickedPlatformsLabel } from './ProfilePicker';
@@ -438,7 +439,10 @@ function SummaryCard(props: { summary: BrandSummary | null }): JSX.Element {
   return (
     <Card>
       <CardContent class="px-7 py-6">
-        <h2 class="text-h2 font-semibold">Here's what we think you sell</h2>
+        <h2 class="text-h2 font-semibold">{app.query().trim() ? `${displayNameFromInput(app.query())} at a glance` : 'Your brand at a glance'}</h2>
+        <Show when={props.summary && app.query().trim()}>
+          <p class="mt-1 text-small text-ink-quiet">Based on {app.query().trim()} — we match competitors to this buyer and value prop.</p>
+        </Show>
         <Show when={props.summary} fallback={<p class="mt-3 text-body text-ink-quiet">Reading {app.query()}…</p>}>
           {(s) => (
             <div class="mt-4 grid grid-cols-1 gap-6 md:grid-cols-[1.25fr_1fr_1.25fr]">

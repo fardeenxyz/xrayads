@@ -1,6 +1,7 @@
 import type {
   Ad,
   AdWithAnalysis,
+  CompareBrand,
   CompareResult,
   DiffResult,
   MediaType,
@@ -12,7 +13,7 @@ import type {
   PlaybookPlatformMix,
   TeardownResult,
 } from './types';
-import { PLATFORM_LABELS, PLATFORM_SHORT_LABELS } from './types';
+import { PLATFORMS, PLATFORM_LABELS, PLATFORM_SHORT_LABELS } from './types';
 
 export const DAY_MS = 86_400_000;
 
@@ -478,24 +479,172 @@ export function topAngles(t: { ads: AdWithAnalysis[] }, limit = 3): string[] {
   return out;
 }
 
+export type SignalIntent = 'direct' | 'brand';
+
+/** One observed competitor signal: an ad that keeps running, or a set of live variants of one hook. */
+export interface SignalCard {
+  brand: CompareBrand;
+  ad: AdWithAnalysis;
+  intent: SignalIntent;
+  /** For "doubling down": how many live ads share this hook. */
+  variants?: number;
+}
+
+export interface CompetitorSignals {
+  /** Live 30+ days with an explicit offer or a direct-response CTA. */
+  selling: SignalCard[];
+  /** Live 30+ days with no offer and a soft/missing CTA — likely awareness or brand work. */
+  brand: SignalCard[];
+  /** 3+ live ads from one competitor sharing the same hook. */
+  doublingDown: SignalCard[];
+  /** How many competitors run ads on each platform. */
+  platformPresence: { platform: Platform; withAds: number; total: number }[];
+}
+
+const HARD_CTA_RE = /\b(shop now|shop|buy now|buy|order now|order|free trial|start free|start now|start today|try free|try now|sign up|signup|get started|get a quote|book a demo|book a call|book now|request a demo|download|subscribe|claim|install|redeem|save now)\b/i;
+const NO_OFFER_RE = /^(no explicit|not stated|none|n\/a|—|-)/i;
+
+function hasOffer(ad: AdWithAnalysis): boolean {
+  const offer = ad.analysis?.offer?.trim() ?? '';
+  return Boolean(offer) && !NO_OFFER_RE.test(offer);
+}
+
+function hasHardCta(ad: AdWithAnalysis): boolean {
+  const cta = `${(ad.cta ?? '').replace(/[_-]+/g, ' ')} ${ad.analysis?.cta ?? ''}`.trim();
+  return HARD_CTA_RE.test(cta);
+}
+
+/** What the sampled competitor ads show: what they keep running, and whether it looks built to sell or to build the brand. */
+export function competitorSignals(competitors: CompareBrand[]): CompetitorSignals {
+  const selling: SignalCard[] = [];
+  const brand: SignalCard[] = [];
+  const doublingDown: SignalCard[] = [];
+
+  for (const brandItem of competitors) {
+    const live = brandItem.teardown.ads.filter((a) => a.status === 'active');
+    // Intent labels need the ad's breakdown; an unanalyzed ad can't tell us whether it has an offer or a soft CTA.
+    const dated = live
+      .filter((a) => a.analysis && a.days_running != null && a.days_running >= 30)
+      .sort((a, b) => (b.days_running ?? 0) - (a.days_running ?? 0));
+    const sellAd = dated.find((a) => hasOffer(a) || hasHardCta(a));
+    if (sellAd) selling.push({ brand: brandItem, ad: sellAd, intent: 'direct' });
+    const brandAd = dated.find((a) => !hasOffer(a) && !hasHardCta(a));
+    if (brandAd) brand.push({ brand: brandItem, ad: brandAd, intent: 'brand' });
+
+    // 3+ live ads sharing one hook: the advertiser keeps producing variants of the same message.
+    const groups = new Map<string, AdWithAnalysis[]>();
+    for (const ad of live) {
+      // Only the analyzed hook: headlines on TikTok are sometimes just the advertiser name.
+      const hook = hookText(ad.analysis?.hook, brandItem.brand.display_name);
+      if (!hook) continue;
+      const key = hook.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+      if (!key) continue;
+      const list = groups.get(key) ?? [];
+      list.push(ad);
+      groups.set(key, list);
+    }
+    let best: AdWithAnalysis[] = [];
+    for (const list of groups.values()) {
+      if (list.length < 3) continue;
+      const longest = Math.max(...list.map((a) => a.days_running ?? 0));
+      const bestLongest = best.length ? Math.max(...best.map((a) => a.days_running ?? 0)) : -1;
+      if (list.length > best.length || (list.length === best.length && longest > bestLongest)) best = list;
+    }
+    if (best.length >= 3) {
+      const top = best.slice().sort((a, b) => (b.days_running ?? 0) - (a.days_running ?? 0))[0]!;
+      doublingDown.push({ brand: brandItem, ad: top, intent: 'direct', variants: best.length });
+    }
+  }
+
+  selling.sort((a, b) => (b.ad.days_running ?? 0) - (a.ad.days_running ?? 0));
+  brand.sort((a, b) => (b.ad.days_running ?? 0) - (a.ad.days_running ?? 0));
+  doublingDown.sort((a, b) => (b.variants ?? 0) - (a.variants ?? 0) || (b.ad.days_running ?? 0) - (a.ad.days_running ?? 0));
+
+  const platformPresence = PLATFORMS.map((platform) => {
+    // Only platforms that were actually queried count: an errored or skipped lookup is unknown, not zero.
+    const queried = competitors
+      .map((c) => c.teardown.platforms.find((p) => p.platform === platform))
+      .filter((p): p is NonNullable<typeof p> => Boolean(p) && (p!.status === 'ok' || p!.status === 'empty'));
+    return { platform, withAds: queried.filter((p) => p.ads > 0).length, total: queried.length };
+  });
+
+  return {
+    selling: selling.slice(0, 3),
+    brand: brand.slice(0, 3),
+    doublingDown: doublingDown.slice(0, 3),
+    platformPresence,
+  };
+}
+
+function signalLine(card: SignalCard, mode: 'sell' | 'brand' | 'variants'): string {
+  const ad = card.ad;
+  const hook = cleanHook(ad.analysis?.hook ?? ad.headline ?? ad.copy.slice(0, 120));
+  const angle = cleanAngle(ad.analysis?.angle);
+  const offer = ad.analysis?.offer && !NO_OFFER_RE.test(ad.analysis.offer) ? ad.analysis.offer : '';
+  const rawCta = (ad.cta || ad.analysis?.cta || '').trim();
+  const cta = rawCta && !NO_OFFER_RE.test(rawCta) ? rawCta : '';
+  const platform = platformLabel(ad.platform);
+  const format = ad.format_detail || ad.media_type;
+  const days = ad.days_running != null ? `${ad.days_running} days` : 'start date hidden';
+  const title = hook || angle || ad.copy.replace(/\s+/g, ' ').trim().slice(0, 90);
+  const head = mode === 'variants'
+    ? `- **${card.brand.brand.display_name}** — ${card.variants ?? 0} live variants of “${title}” · longest ${days} · ${platform}`
+    : `- **${card.brand.brand.display_name}** — “${title}” · ${days} · ${platform} · ${format}`;
+  const extra: string[] = [];
+  if (angle && hook) extra.push(`  - Angle: ${angle}`);
+  if (offer) extra.push(`  - Offer: ${offer}`);
+  if (cta) extra.push(`  - CTA: ${cta}`);
+  if (ad.ad_library_url) extra.push(`  - Ad: ${ad.ad_library_url}`);
+  return [head, ...extra].join('\n');
+}
+
 export function buildCompareMarkdown(r: CompareResult): string {
   const lines: string[] = [];
-  lines.push(`# How ${r.my_domain} can stand out`);
-  lines.push('');
-  lines.push(`> ${r.competitors.length} brands · ${r.total_ads} active ads · mode: ${r.mode} · longevity is the signal (no invented spend or ROAS)`);
+  const signals = competitorSignals(r.competitors);
   const sampled = r.competitors.filter((c) => c.teardown.ads.length > 0).length;
-  lines.push(`> Based on ads sampled from ${sampled} competitor${sampled === 1 ? '' : 's'} and your brand summary. We haven't analyzed your own ads.`);
+  lines.push('# What your competitors are running');
   lines.push('');
-  lines.push('## Your brand positioning');
+  lines.push(`> ${r.competitors.length} brands · ${r.total_ads} active ads · mode: ${r.mode} · running time shows what they keep paying for, not what it earns`);
+  lines.push('');
+  lines.push(`## ${r.my_domain} at a glance`);
+  lines.push("_From your homepage or description. We haven't analyzed your own ads._");
   lines.push(`- **Product:** ${r.brand_summary.product}`);
   lines.push(`- **Target buyer:** ${r.brand_summary.target_buyer}`);
   lines.push(`- **Value prop:** ${r.brand_summary.value_prop}`);
-  if (r.gaps.length) {
+  lines.push('');
+  lines.push('## Where they advertise');
+  for (const p of signals.platformPresence) {
+    lines.push(`- ${platformLabel(p.platform)}: ${p.withAds} of ${p.total} competitors`);
+  }
+  lines.push('');
+  lines.push('## What competitors keep running');
+  lines.push('_Based on sampled competitor ads. Repetition and running time show what advertisers keep paying for — not spend, reach or sales._');
+  const groups: { title: string; note: string; cards: SignalCard[]; mode: 'sell' | 'brand' | 'variants' }[] = [
+    {
+      title: 'Kept running · built to sell',
+      note: 'Live 30+ days with a direct offer or buy-now ask. Running time shows what they keep paying for — not what it earns.',
+      cards: signals.selling,
+      mode: 'sell',
+    },
+    {
+      title: 'Kept running · likely brand building',
+      note: 'Live 30+ days with no offer and a soft or missing call to action. May be awareness or brand work — it shows commitment, not return.',
+      cards: signals.brand,
+      mode: 'brand',
+    },
+    {
+      title: 'Doubling down',
+      note: 'Several live variants of one message — they keep making new versions of the same pitch.',
+      cards: signals.doublingDown,
+      mode: 'variants',
+    },
+  ];
+  for (const g of groups) {
     lines.push('');
-    lines.push('## Where to start');
-    r.gaps.forEach((g, i) => {
-      lines.push(`${i + 1}. **${g.title}** — test “${g.hook_to_test}” (${g.format || 'any format'}).`);
-    });
+    lines.push(`### ${g.title}`);
+    lines.push(`_${g.note}_`);
+    if (g.cards.length === 0) lines.push('None in this sample.');
+    else for (const card of g.cards) lines.push(signalLine(card, g.mode));
   }
   lines.push('');
   lines.push('## Side-by-side');
@@ -512,12 +661,13 @@ export function buildCompareMarkdown(r: CompareResult): string {
     const top = t.playbook.top_hooks[0];
     if (top) lines.push(`- Longest-running hook: "${top.hook}" — ${top.days_running ?? '?'} days · ${platformLabel(top.platform)}`);
     const angles = topAngles(t, 3);
-    if (angles.length) lines.push(`- Angles used: ${angles.join(' · ')}`);
+    if (angles.length) lines.push(`- Selling angles: ${angles.join(' · ')}`);
     if (t.playbook.offers[0]) lines.push(`- Core offer: ${t.playbook.offers[0].offer}`);
     if (t.playbook.formats[0]) lines.push(`- Dominant format: ${t.playbook.formats[0].format} (${t.playbook.formats[0].share}%)`);
   }
   lines.push('');
-  lines.push('## Angles competitors may be overlooking');
+  lines.push('## Angles worth testing');
+  lines.push(`_Based on ads sampled from ${sampled} competitor${sampled === 1 ? '' : 's'} and your brand summary. We haven't analyzed your own ads. Not seen or rarely seen in the sampled ads — treat these as hypotheses, not safe bets._`);
   r.gaps.forEach((g, i) => {
     lines.push('');
     lines.push(`### ${i + 1}. ${g.title}`);

@@ -72,7 +72,7 @@ export const TOOL_DEFS: ToolDef[] = [
     name: 'compare_competitors',
     title: 'Compare competitors',
     description:
-      'Competitor comparison: auto-discovers 3–5 competitors from your domain (unless competitors are passed), tears each one down in parallel, and returns a side-by-side matrix of platforms, ads, hooks, offers, formats and the angles each competitor uses, plus up to 5 angles they may be overlooking, each with a hook to test. Based on sampled competitor ads and your brand summary; it does not audit your own ads. Longevity is the only performance signal; spend/ROAS are never invented.',
+      'Competitor comparison: auto-discovers 3–5 competitors from your domain (unless competitors are passed), tears each one down in parallel, and returns what competitors keep running (long-running ads built to sell vs likely brand building, and hooks with 3+ live variants), where they advertise, a side-by-side matrix of platforms, ads, hooks, selling angles, offers and formats, plus up to 5 angles worth testing (hypotheses) they may be overlooking, with a hook to test. Based on sampled competitor ads and your brand summary; it does not audit your own ads. Running time shows sustained investment, not proof of return; spend/ROAS are never invented.',
     schema: compareInputSchema,
     annotations: { readOnlyHint: false, openWorldHint: true },
   },
@@ -169,7 +169,7 @@ export const PROMPT_DEFS: PromptDef[] = [
   {
     name: 'market-gap-scan',
     title: 'Market gap scan',
-    description: 'Discover your competitors, tear them all down, and surface the angles they use and the angles they may be overlooking.',
+    description: 'Discover your competitors, tear them all down, and surface what they keep running, where they advertise, and angles worth testing they may be overlooking.',
     args: [
       { name: 'my_domain', description: 'Your own domain or brand', required: true },
       { name: 'competitors', description: 'Optional comma-separated competitors to skip discovery', required: false },

@@ -1,11 +1,11 @@
 import type { z } from 'zod';
 import type { Ad, AdAnalysis, AdWithAnalysis, BrandSummary, Gap, Platform } from '../../shared/types';
 import { platformLabel } from '../../shared/format';
-import { adAnalysisSchema, brandSummarySchema, briefAiSchema, classifyAiSchema, gapsSchema, playbookSynthesisSchema, searchPlanSchema, webCompetitorsSchema } from '../../shared/schemas';
+import { adAnalysisSchema, brandSummaryResponseSchema, briefAiSchema, classifyAiSchema, gapsSchema, playbookSynthesisSchema, searchPlanSchema, webCompetitorsSchema } from '../../shared/schemas';
 import type { PlaybookSynthesis } from '../../shared/schemas';
 import type { RuntimeConfig } from '../env';
 
-export const PROMPT_VERSION = 'v7';
+export const PROMPT_VERSION = 'v9';
 
 /**
  * AI call failure. `message` is short, plain language and safe to show to users (it ends up in UI notices,
@@ -315,7 +315,7 @@ export async function analyzeAd(cfg: RuntimeConfig, apiKey: string, ad: Ad, land
 }
 
 const PLAYBOOK_SYSTEM = `You are XrayAds, a sharp performance-marketing strategist.
-You receive every analyzed ad for one competitor. Longevity (days running) is the only performance signal — the longer an ad has been live, the stronger the evidence it works. Never mention spend, impressions, ROAS or conversions.
+You receive every analyzed ad for one competitor. Longevity (days running) shows sustained investment — it is not proof of return. Never mention spend, impressions, ROAS or conversions.
 Return JSON with exactly these keys:
 {"headline": string, "summary": string, "top_hooks": [{"hook": string, "ad_id": string, "reason": string}], "offers": [string], "plays": [string]}
 - headline: one sentence, max 9 words, what this competitor is betting on right now (e.g. "The four bets behind 46 active ads").
@@ -610,7 +610,7 @@ export async function writeSavedBrief(
 }
 
 const SUMMARY_SYSTEM = `You are XrayAds. Read the homepage text and summarize the brand for a competitor-research tool.
-Return JSON: {"brand_summary": {"product": string, "target_buyer": string, "value_prop": string}}
+Return JSON: {"product": string, "target_buyer": string, "value_prop": string}
 - product: 1 sentence, max 22 words.
 - target_buyer: 1 sentence, max 18 words.
 - value_prop: 1 short promise, max 16 words.`;
@@ -619,12 +619,15 @@ export async function summarizeBrand(cfg: RuntimeConfig, apiKey: string, domain:
   const res = await aiJson(cfg, apiKey, {
     system: SUMMARY_SYSTEM,
     user: `Domain: ${domain}\n\nHomepage text:\n${(homepageText ?? '(unavailable — infer from the domain name only, and keep the summary generic)').slice(0, 8000)}`,
-    schema: brandSummarySchema,
+    schema: brandSummaryResponseSchema,
     label: 'brand_summary',
     maxTokens: 400,
     temperature: 0.2,
   });
-  return { summary: res.data, latency_ms: res.latency_ms };
+  const flat: BrandSummary = { product: res.data.product, target_buyer: res.data.target_buyer, value_prop: res.data.value_prop };
+  const nested = res.data.brand_summary;
+  const summary = flat.product || flat.target_buyer || flat.value_prop || !nested ? flat : nested;
+  return { summary, latency_ms: res.latency_ms };
 }
 
 export function platformMixRecord(ads: AdWithAnalysis[]): Record<string, number> {

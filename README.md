@@ -46,9 +46,11 @@ With XrayAds it's about 12 minutes of runs plus reading time, for about $1.
   with a notice. A **per-platform profile picker** pins the exact Meta page or Google/LinkedIn/TikTok advertiser.
 - **Find competitors.** Web search plus ad-library keyword search. Advertisers running ads in your category stream in
   with their evidence.
-- **Compare up to 5 competitors.** A side-by-side matrix (platforms, ads, hooks, **angles they use**, offers, formats) plus
-  up to five **angles they may be overlooking**, with evidence from the sampled ads, a hook to test and a format. Based on
-  sampled competitor ads and your homepage summary — Compare does not audit your own ads.
+- **Compare up to 5 competitors.** Leads with **what competitors keep running**: ads live 30+ days with a direct offer or
+  buy-now ask (built to sell), long-running ads with no offer and a soft ask (likely brand building), and competitors
+  doubling down with 3+ live variants of one hook — plus **where they advertise** and a side-by-side matrix (platforms,
+  ads, hooks, **selling angles**, offers, formats). Below the matrix, collapsed: up to five **angles worth testing** (hypotheses, not
+  seen or rarely seen in the sampled ads), based on sampled competitor ads and your homepage summary — Compare does not audit your own ads.
 - **Index search.** `/app/search` and MCP `search_ads` run full-text search (FTS5) over every ad ever fetched, for 0 credits.
 - **Instant reopen.** Recent audits reopen from the index ("0 credits · 0 AI calls"). **Refresh ads** and **Re-analyze** are separate actions.
 - **Tracked brands.** Track up to 10 brands and see what launched **this week**. An optional daily refresh fetches ad
@@ -57,7 +59,7 @@ With XrayAds it's about 12 minutes of runs plus reading time, for about $1.
 - **Durable runs.** Every audit is a Cloudflare Workflow. Close the tab and it keeps going, and its URL reopens it.
 - **Demo mode.** The full product runs offline with no keys, on six fictional brands.
 
-| Find competitors | Compare: angles competitors may be overlooking | Search every saved ad |
+| Find competitors | Compare: what competitors keep running | Search every saved ad |
 | --- | --- | --- |
 | ![Find competitors](docs/screenshots/find-competitors.png) | ![Compare: angles competitors may be overlooking](docs/screenshots/compare.png) | ![Index search](docs/screenshots/search.png) |
 
@@ -163,7 +165,7 @@ npm run deploy                             # builds the dashboard, deploys Worke
 ```
 
 Durable runs use **Cloudflare Workflows** (binding `RUNS`, created on first deploy) and are built for **Workers Paid**.
-On Workers Free, set `SUBREQUEST_BUDGET` to `"48"`. `wrangler.jsonc` ships with daily caps already set (1,000
+On Workers Free, set `SUBREQUEST_BUDGET` to `"48"`. `wrangler.jsonc` ships with daily caps already set (3,000
 credits-worth globally, 30 live runs per IP). Set `DEMO_MODE` to `"true"` instead for zero spend.
 
 ## Use it from Claude, Cursor or any MCP client
@@ -295,8 +297,9 @@ XrayAds was built during the Fireworks Ultra-fast Buildathon (Indie track, Open 
 
 ## Credits and disclosure
 
-Gap recommendations are hypotheses based on sampled competitor ads and your brand positioning. Compare does not audit
-your own advertising.
+"Kept running · built to sell" and "likely brand building" are labels for the ad's apparent intent and the advertiser's
+sustained commitment — not proof of return. We never estimate spend, reach, ROAS or conversions. Angles worth testing are
+hypotheses based on sampled competitor ads and your brand positioning. Compare does not audit your own advertising.
 
 - Ad library data (Meta, Google/YouTube, TikTok, LinkedIn) comes from [ScrapeCreators](https://scrapecreators.com).
 - Started during buildathon week (Dec 14–20, 2026), built with AI coding assistance as described above.

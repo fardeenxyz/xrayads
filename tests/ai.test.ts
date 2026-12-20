@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { aiJson, synthesizePlaybook } from '../src/worker/core/ai';
+import { aiJson, summarizeBrand, synthesizePlaybook } from '../src/worker/core/ai';
 import { playbookSynthesisSchema } from '../src/shared/schemas';
 import type { RuntimeConfig } from '../src/worker/env';
 import type { AdWithAnalysis } from '../src/shared/types';
@@ -77,5 +77,18 @@ describe('aiJson recovery', () => {
     const ads = [{ id: 'meta:1', platform: 'meta', copy: 'Try it free', analysis: { hook: 'Try it free' } }] as unknown as AdWithAnalysis[];
     await synthesizePlaybook(cfg, 'k', 'Cerebras', ads);
     expect(maxTokens).toBe(1800);
+  });
+});
+
+describe('summarizeBrand', () => {
+  it('accepts a summary nested under brand_summary', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => reply({ content: JSON.stringify({ brand_summary: { product: 'P', target_buyer: 'T', value_prop: 'V' } }) })));
+    const res = await summarizeBrand(cfg, 'k', 'acme.com', 'Acme sells widgets.');
+    expect(res.summary).toEqual({ product: 'P', target_buyer: 'T', value_prop: 'V' });
+  });
+  it('accepts a flat summary', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => reply({ content: JSON.stringify({ product: 'P', target_buyer: 'T', value_prop: 'V' }) })));
+    const res = await summarizeBrand(cfg, 'k', 'acme.com', 'Acme sells widgets.');
+    expect(res.summary).toEqual({ product: 'P', target_buyer: 'T', value_prop: 'V' });
   });
 });

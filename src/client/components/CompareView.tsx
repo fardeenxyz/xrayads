@@ -1,15 +1,17 @@
-import { For, Show, createSignal, type JSX } from 'solid-js';
-import { buildCompareMarkdown, cleanHook, displayNameFromInput, topAngles } from '../../shared/format';
+import { For, Match, Show, Switch, createMemo, createSignal, type JSX } from 'solid-js';
+import { buildCompareMarkdown, cleanAngle, cleanHook, competitorSignals, displayNameFromInput, topAngles, type SignalCard } from '../../shared/format';
 import { GAPS_PROMPT_VERSION } from '../../shared/schemas';
 import type { CompareBrand, CompareResult, Platform } from '../../shared/types';
-import { PLATFORM_SHORT } from '../lib/creative';
+import { PLATFORM_LABEL, PLATFORM_SHORT } from '../lib/creative';
 import { copyText, find, loadTeardown } from '../lib/store';
-import { ArrowRight, CheckIcon, CopyIcon, PlatformIcon } from './Icons';
+import { cn } from '../lib/utils';
+import { ArrowRight, CheckIcon, ChevronDown, CopyIcon, PlatformIcon } from './Icons';
 import { SiteIcon } from './SiteIcon';
 import { Alert } from './ui/alert';
 import { Badge } from './ui/badge';
-import { Button } from './ui/button';
+import { Button, buttonVariants } from './ui/button';
 import { Card, CardContent } from './ui/card';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 
 function isDemoNotice(text: string): boolean {
@@ -30,6 +32,8 @@ function uniqueHooks<T extends { hook: string }>(hooks: T[]): T[] {
 export function CompareView(props: { onBack: () => void }): JSX.Element {
   const result = () => find.result as CompareResult;
   const [copied, setCopied] = createSignal(false);
+  const [ideasOpen, setIdeasOpen] = createSignal(false);
+  const signals = createMemo(() => competitorSignals(result().competitors));
 
   const legacyGaps = () => result().gaps_version !== GAPS_PROMPT_VERSION;
   const shownGaps = () => (legacyGaps() ? [] : result().gaps);
@@ -53,7 +57,7 @@ export function CompareView(props: { onBack: () => void }): JSX.Element {
         {/* header */}
         <div class="mt-8 flex flex-wrap items-end gap-4">
           <div class="min-w-0">
-            <h1 class="text-h1 font-bold">How {myTitle()} can stand out</h1>
+            <h1 class="text-h1 font-bold">What your competitors are running</h1>
           </div>
           <div class="ml-auto flex gap-2">
             <Button variant="outline" size="sm" onClick={copy}>
@@ -72,7 +76,7 @@ export function CompareView(props: { onBack: () => void }): JSX.Element {
             <span aria-hidden="true" class="size-1.5 rounded-full bg-current" />
             {result().competitors.length} brands · {result().total_ads} active ads
           </Badge>
-          <span>Longevity is the signal — no estimated spend or ROAS</span>
+          <span>Running time shows what they keep paying for, not what it earns.</span>
         </div>
         <Show when={showDemoLine()}>
           <p class="mt-2 text-small text-ink-quiet">Demo data — sample brands and ads for preview. Turn Demo Mode off to fetch live results.</p>
@@ -94,9 +98,10 @@ export function CompareView(props: { onBack: () => void }): JSX.Element {
         <Card class="mt-5">
           <CardContent class="px-6 py-5">
             <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-              <h2 class="text-h3 font-semibold">Your brand positioning</h2>
+              <h2 class="text-h3 font-semibold">{myTitle()} at a glance</h2>
               <span class="font-mono text-small text-ink-faint">{result().my_domain}</span>
             </div>
+            <p class="mt-1 text-small text-ink-quiet">From your homepage or description. We haven't analyzed your own ads.</p>
             <div class="mt-3.5 grid grid-cols-1 gap-6 md:grid-cols-3">
               <div>
                 <div class="mb-1.5 text-small font-semibold text-ink-quiet">Product</div>
@@ -114,56 +119,57 @@ export function CompareView(props: { onBack: () => void }): JSX.Element {
           </CardContent>
         </Card>
 
-        {/* gaps */}
-        <section class="mt-6">
-          <div class="mb-1 flex flex-wrap items-baseline justify-between gap-2">
-            <h2 class="text-h2 font-semibold">Angles competitors may be overlooking</h2>
-            <span class="text-small text-ink-quiet">{shownGaps().length} ideas · based on competitor ads</span>
-          </div>
-          <p class="mb-3 text-small text-ink-quiet">
-            Based on ads sampled from {sampledCompetitors()} competitor{sampledCompetitors() === 1 ? '' : 's'} and your brand summary. We haven't analyzed your own ads.
+        {/* where they advertise */}
+        <Card class="mt-4">
+          <CardContent class="flex flex-wrap items-center gap-x-5 gap-y-2 px-6 py-3.5">
+            <h2 class="text-small font-semibold text-ink-quiet">Where they advertise</h2>
+            <For each={signals().platformPresence}>
+              {(p) => (
+                <span
+                  class={cn('inline-flex items-center gap-1.5 text-small', p.withAds === 0 ? 'text-ink-faint' : 'text-ink')}
+                  title={`${p.withAds} of ${p.total} competitors run ads on ${PLATFORM_LABEL[p.platform]}`}
+                >
+                  <PlatformIcon platform={p.platform} size={14} class={p.withAds === 0 ? 'opacity-50' : undefined} />
+                  <span class="font-semibold">{PLATFORM_SHORT[p.platform]}</span>
+                  <span class="font-mono text-micro text-ink-quiet">
+                    {p.withAds}/{p.total}
+                  </span>
+                </span>
+              )}
+            </For>
+          </CardContent>
+        </Card>
+
+        {/* what competitors keep running */}
+        <section class="mt-8">
+          <h2 class="text-h2 font-semibold">What competitors keep running</h2>
+          <p class="mt-1 text-small text-ink-quiet">
+            Based on sampled competitor ads. Repetition and running time show what advertisers keep paying for — not spend, reach or sales.
           </p>
-          <Show
-            when={shownGaps().length > 0}
-            fallback={
-              <Card>
-                <CardContent class="px-5 py-4 text-ink-quiet">
-                  {legacyGaps()
-                    ? 'These ideas came from an earlier prompt and are hidden. Re-run Compare to generate fresh ones; the comparison matrix below is still complete.'
-                    : 'No opportunity ideas were produced for this run. The comparison matrix below is still complete.'}
-                </CardContent>
-              </Card>
-            }
-          >
-            <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-              <For each={shownGaps()}>
-                {(g, i) => (
-                  <Card class="flex flex-col">
-                    <CardContent class="flex flex-1 flex-col gap-2.5 px-5 pb-4 pt-5">
-                      <div class="flex items-center justify-between">
-                        <span class="text-small font-semibold text-accent">Angle {i() + 1}</span>
-                        <Badge variant="success" size="default">Opportunity</Badge>
-                      </div>
-                      <h3 class="text-h3 font-semibold">{g.title}</h3>
-                      <p class="text-small text-ink-quiet">{g.why_open}</p>
-                      <div class="mt-auto border-t border-line pt-3">
-                        <span class="mb-1 block text-small font-semibold text-ink-quiet">Hook to test</span>
-                        <div class="text-small font-semibold leading-snug">“{g.hook_to_test}”</div>
-                        <div class="mt-2 font-mono text-micro text-ink-quiet">{g.format}</div>
-                        <Show when={g.evidence}>
-                          <div class="mt-2 text-small leading-snug text-ink-faint">{g.evidence}</div>
-                        </Show>
-                      </div>
-                    </CardContent>
-                  </Card>
-                )}
-              </For>
-            </div>
-          </Show>
+          <div class="mt-5 space-y-7">
+            <SignalGroup
+              title="Kept running · built to sell"
+              note="Live 30+ days with a direct offer or buy-now ask. Running time shows what they keep paying for — not what it earns."
+              cards={signals().selling}
+              mode="sell"
+            />
+            <SignalGroup
+              title="Kept running · likely brand building"
+              note="Live 30+ days with no offer and a soft or missing call to action. May be awareness or brand work — it shows commitment, not return."
+              cards={signals().brand}
+              mode="brand"
+            />
+            <SignalGroup
+              title="Doubling down"
+              note="Several live variants of one message — they keep making new versions of the same pitch."
+              cards={signals().doublingDown}
+              mode="variants"
+            />
+          </div>
         </section>
 
         {/* matrix */}
-        <Card class="mt-6 overflow-hidden">
+        <Card class="mt-8 overflow-hidden">
           <div class="overflow-x-auto">
             <Table style={{ 'min-width': `${196 + result().competitors.length * 230}px` }}>
               <TableHeader>
@@ -210,7 +216,7 @@ export function CompareView(props: { onBack: () => void }): JSX.Element {
                     </div>
                   )}
                 </MatrixRow>
-                <MatrixRow label="Angles used" competitors={result().competitors}>
+                <MatrixRow label="Selling angles" competitors={result().competitors}>
                   {(c) => {
                     const angles = topAngles(c.teardown, 3);
                     return (
@@ -266,16 +272,159 @@ export function CompareView(props: { onBack: () => void }): JSX.Element {
             </Table>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-ground px-5 py-3.5 text-small text-ink-quiet">
-            <span>
-              <b class="font-semibold text-ink">Read the matrix:</b> every number is a count of live ads or days running — both directly observable.
-            </span>
+            <span>Every number is a count of live ads or days running, read straight from the ad libraries.</span>
             <span class="font-mono text-micro">
               {result().competitors.length} brands · {result().total_ads} ads
             </span>
           </div>
         </Card>
+
+        {/* angles worth testing: demoted to the bottom, collapsed by default */}
+        <Collapsible open={ideasOpen()} onOpenChange={setIdeasOpen} class="mt-8 overflow-hidden rounded-lg border border-line bg-surface">
+          <CollapsibleTrigger class="flex w-full cursor-pointer items-center gap-2.5 px-5 py-4 text-left transition-colors hover:bg-ground">
+            <ChevronDown size={12} class={cn('flex-none text-ink-quiet transition-transform duration-150', ideasOpen() && 'rotate-180')} />
+            <span class="text-h3 font-semibold">Angles worth testing</span>
+            <span class="ml-auto font-mono text-micro text-ink-quiet">{shownGaps().length} hypotheses</span>
+          </CollapsibleTrigger>
+          <CollapsibleContent class="border-t border-line px-5 pb-5 pt-4">
+            <p class="mb-3 text-small text-ink-quiet">
+              Based on ads sampled from {sampledCompetitors()} competitor{sampledCompetitors() === 1 ? '' : 's'} and your brand summary. We haven't analyzed your own ads. Not seen or rarely seen in the sampled ads — treat these as hypotheses, not safe bets.
+            </p>
+            <Show
+              when={shownGaps().length > 0}
+              fallback={
+                <div class="rounded-lg border border-line bg-ground px-5 py-4 text-small text-ink-quiet">
+                  {legacyGaps()
+                    ? 'These ideas came from an earlier prompt and are hidden. Re-run Compare to generate fresh ones; the comparison matrix above is still complete.'
+                    : 'No untested ideas were produced for this run. The comparison matrix above is still complete.'}
+                </div>
+              }
+            >
+              <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+                <For each={shownGaps()}>
+                  {(g, i) => (
+                    <Card class="flex flex-col">
+                      <CardContent class="flex flex-1 flex-col gap-2.5 px-5 pb-4 pt-5">
+                        <div class="flex items-center justify-between">
+                          <span class="text-small font-semibold text-accent">Angle {i() + 1}</span>
+                          <Badge variant="secondary" size="default">Hypothesis</Badge>
+                        </div>
+                        <h3 class="text-h3 font-semibold">{g.title}</h3>
+                        <p class="text-small text-ink-quiet">{g.why_open}</p>
+                        <div class="mt-auto border-t border-line pt-3">
+                          <span class="mb-1 block text-small font-semibold text-ink-quiet">Hook to test</span>
+                          <div class="text-small font-semibold leading-snug">“{g.hook_to_test}”</div>
+                          <div class="mt-2 font-mono text-micro text-ink-quiet">{g.format}</div>
+                          <Show when={g.evidence}>
+                            <div class="mt-2 text-small leading-snug text-ink-faint">{g.evidence}</div>
+                          </Show>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+                </For>
+              </div>
+            </Show>
+          </CollapsibleContent>
+        </Collapsible>
       </div>
     </Show>
+  );
+}
+
+type SignalMode = 'sell' | 'brand' | 'variants';
+
+const NO_OFFER_RE = /^(no explicit|not stated|none|n\/a|—|-)/i;
+const safeHref = (url: string | null | undefined): string | null => (url && /^https?:\/\//i.test(url) ? url : null);
+
+function SignalGroup(props: { title: string; note: string; cards: SignalCard[]; mode: SignalMode }): JSX.Element {
+  return (
+    <div>
+      <h3 class="text-h3 font-semibold">{props.title}</h3>
+      <p class="mt-0.5 text-small text-ink-quiet">{props.note}</p>
+      <Show when={props.cards.length > 0} fallback={<p class="mt-2.5 text-small text-ink-faint">None in this sample.</p>}>
+        <div class="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <For each={props.cards}>{(card) => <SignalCardView card={card} mode={props.mode} />}</For>
+        </div>
+      </Show>
+    </div>
+  );
+}
+
+function SignalCardView(props: { card: SignalCard; mode: SignalMode }): JSX.Element {
+  const ad = () => props.card.ad;
+  const b = () => props.card.brand.brand;
+  const hook = () => cleanHook(ad().analysis?.hook ?? ad().headline ?? ad().copy.slice(0, 90));
+  const angle = () => cleanAngle(ad().analysis?.angle);
+  const title = () => hook() || angle() || ad().copy.replace(/\s+/g, ' ').trim().slice(0, 90);
+  const offer = () => {
+    const o = ad().analysis?.offer?.trim() ?? '';
+    return o && !NO_OFFER_RE.test(o) ? o : '';
+  };
+  const cta = () => {
+    const c = (ad().cta || ad().analysis?.cta || '').trim();
+    return c && !NO_OFFER_RE.test(c) ? c : '';
+  };
+  const days = () => `${ad().days_running ?? '?'}d`;
+  const platform = () => PLATFORM_SHORT[ad().platform];
+  const evidence = () =>
+    props.mode === 'variants'
+      ? `${props.card.variants ?? 0} live ads · longest ${days()} · ${platform()}`
+      : `${days()} · ${platform()} · ${ad().format_detail || ad().media_type}`;
+
+  return (
+    <Card class="flex flex-col">
+      <CardContent class="flex flex-1 flex-col gap-2.5 px-5 pb-4 pt-4">
+        <div class="flex items-center gap-2.5">
+          <SiteIcon domain={b().domain ?? b().query} name={b().display_name} size={28} />
+          <div class="min-w-0 flex-1">
+            <div class="truncate text-small font-semibold text-ink">{b().display_name}</div>
+            <div class="truncate font-mono text-micro text-ink-faint">{b().domain ?? b().query}</div>
+          </div>
+          <Switch>
+            <Match when={props.mode === 'sell'}>
+              <Badge variant="success" size="default">Built to sell</Badge>
+            </Match>
+            <Match when={props.mode === 'brand'}>
+              <Badge variant="secondary" size="default">Brand building</Badge>
+            </Match>
+            <Match when={props.mode === 'variants'}>
+              <Badge variant="info" size="default">{props.card.variants ?? 0} live variants</Badge>
+            </Match>
+          </Switch>
+        </div>
+        <Show when={title()}>
+          <p class="line-clamp-3 font-semibold leading-snug">“{title()}”</p>
+        </Show>
+        <Show when={angle() && hook()}>
+          <p class="text-small text-ink-quiet">{angle()}</p>
+        </Show>
+        <Show when={offer() || cta()}>
+          <div class="space-y-0.5 text-small">
+            <Show when={offer()}>
+              <div>
+                <span class="text-ink-quiet">Offer:</span> {offer()}
+              </div>
+            </Show>
+            <Show when={cta()}>
+              <div>
+                <span class="text-ink-quiet">CTA:</span> {cta()}
+              </div>
+            </Show>
+          </div>
+        </Show>
+        <div class="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+          <span class="font-mono text-micro text-ink-quiet">{evidence()}</span>
+          <Show when={safeHref(ad().ad_library_url)}>
+            {(href) => (
+              <a href={href()} target="_blank" rel="noopener noreferrer" aria-label={`View ${b().display_name} ad: ${title()}`} class={buttonVariants({ variant: 'link', size: 'xs' })}>
+                View ad <ArrowRight />
+              </a>
+            )}
+          </Show>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 

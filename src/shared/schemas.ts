@@ -212,7 +212,7 @@ export const briefAiSchema = z
   });
 
 /** Bumped when the gap prompt changes; part of the gap cache key and compare run key. */
-export const GAPS_PROMPT_VERSION = 'g3';
+export const GAPS_PROMPT_VERSION = 'g5';
 
 export const gapsSchema = z.object({
   gaps: z
@@ -230,6 +230,14 @@ export const gapsSchema = z.object({
 });
 
 export const brandSummarySchema = z.object({
+  product: str(''),
+  target_buyer: str(''),
+  value_prop: str(''),
+});
+
+/** summarizeBrand accepts the summary flat or nested under `brand_summary`. */
+export const brandSummaryResponseSchema = z.object({
+  brand_summary: brandSummarySchema.optional(),
   product: str(''),
   target_buyer: str(''),
   value_prop: str(''),

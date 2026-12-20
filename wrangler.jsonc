@@ -41,7 +41,7 @@
     // limits with the header `x-xrayads-key: <ADMIN_KEY>` (secret). Self-hosting for yourself? Set all three to "0".
     // Global ScrapeCreators credits per UTC day, counted at upper-bound estimates per operation: audit 20,
     // find competitors 40, comparison 80, profile lookup 4, brief 1 (src/worker/limits.ts → OP_CREDITS).
-    "LIVE_DAILY_CREDIT_LIMIT": "1000",
+    "LIVE_DAILY_CREDIT_LIMIT": "3000",
     // Live runs per IP (IPv6: per /64) per UTC day: an audit counts as 1, find competitors as 2, a comparison as 4.
     "LIVE_DAILY_IP_RUN_LIMIT": "30",
     // Live profile lookups + creative briefs per IP per UTC day.
