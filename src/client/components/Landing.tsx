@@ -7,9 +7,9 @@ import { cn } from '../lib/utils';
 
 const REPO_URL = 'https://github.com/fardeenxyz/xrayads';
 /** The MCP endpoint of whichever deployment serves this page (hosted or self-hosted). */
-const mcpUrl = (): string => (typeof window !== 'undefined' ? `${window.location.origin}/mcp` : 'https://xrayads.frdn.workers.dev/mcp');
+const mcpUrl = (): string => (typeof window !== 'undefined' ? `${window.location.origin}/mcp` : 'https://xrayads.com/mcp');
 /** This deployment's dashboard URL. */
-const appUrl = (): string => (typeof window !== 'undefined' ? `${window.location.origin}/app` : 'https://xrayads.frdn.workers.dev/app');
+const appUrl = (): string => (typeof window !== 'undefined' ? `${window.location.origin}/app` : 'https://xrayads.com/app');
 
 /** One feature, one real screenshot. Every shot sits in the same 4:3 frame, so all rows carry equal weight. */
 const FEATURES = [

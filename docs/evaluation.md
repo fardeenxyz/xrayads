@@ -1,6 +1,6 @@
 # Evaluation: live runs against real brands
 
-These are the measured results of the production deployment (https://xrayads.frdn.workers.dev) on
+These are the measured results of the production deployment (https://xrayads.com) on
 **2026-12-19 and 2026-12-20**, with live ScrapeCreators data and live AI calls. Every number below comes
 from the deployment's own D1 database. Each durable run stores its input, its full result and its timings
 in the `runs` table, so the figures can be recomputed with the SQL at the end of this page.

@@ -8,7 +8,7 @@ breakdown of each ad and a playbook of what they're betting on right now.**
 
 Open source (MIT). Runs on Cloudflare Workers. Use it from the dashboard, from Claude or Cursor through a remote MCP server, or through a REST + SSE API.
 
-**Live demo: https://xrayads.frdn.workers.dev** · [Evaluation on real brands](docs/evaluation.md) · [Architecture](docs/architecture.md)
+**Live demo: https://xrayads.com** · [Evaluation on real brands](docs/evaluation.md) · [Architecture](docs/architecture.md)
 
 No keys needed to try it: the live demo has fair-use daily limits, searching the index and reopening recent audits are
 free, and [demo mode](#quick-start-demo-mode-zero-keys) runs the whole product locally with zero keys.
@@ -167,19 +167,19 @@ credits-worth globally, 12 live runs per IP). Set `DEMO_MODE` to `"true"` instea
 
 ## Use it from Claude, Cursor or any MCP client
 
-The remote MCP server is at **`https://xrayads.frdn.workers.dev/mcp`** (Streamable HTTP, stateless). Locally it's `http://localhost:8787/mcp`.
+The remote MCP server is at **`https://xrayads.com/mcp`** (Streamable HTTP, stateless). Locally it's `http://localhost:8787/mcp`.
 
 ![The API & MCP sheet in the dashboard, with the MCP URL and config](docs/screenshots/mcp.png)
 
 ```bash
-claude mcp add --transport http xrayads https://xrayads.frdn.workers.dev/mcp     # Claude Code
+claude mcp add --transport http xrayads https://xrayads.com/mcp     # Claude Code
 ```
 
 ```jsonc
 // Cursor (~/.cursor/mcp.json)
-{ "mcpServers": { "xrayads": { "url": "https://xrayads.frdn.workers.dev/mcp" } } }
+{ "mcpServers": { "xrayads": { "url": "https://xrayads.com/mcp" } } }
 // Claude Desktop: Settings → Connectors → Add custom connector with the URL, or:
-{ "mcpServers": { "xrayads": { "command": "npx", "args": ["-y", "mcp-remote", "https://xrayads.frdn.workers.dev/mcp"] } } }
+{ "mcpServers": { "xrayads": { "command": "npx", "args": ["-y", "mcp-remote", "https://xrayads.com/mcp"] } } }
 ```
 
 | Tool | What it does |

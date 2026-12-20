@@ -1,0 +1,83 @@
+<!doctype html>
+<!-- Share-image canvas for the XrayAds home page. Render:
+     node ~/.claude/skills/share-image-generator/scripts/render.mjs --html .share-images/og-home.html --out public/og-home.jpg -->
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    @font-face {
+      font-family: 'Inter Variable';
+      src: url('../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: block;
+    }
+
+    :root {
+      --field: #F6F5F1;
+      --ink: #121316;
+      --muted: #62656E;
+      --accent: #2447FF;
+      --line: #E4E1D8;
+      --font: 'Inter Variable', system-ui, sans-serif;
+    }
+
+    html, body { margin: 0; padding: 0; }
+    body {
+      width: 1200px; height: 630px; overflow: hidden; position: relative;
+      background: var(--field); color: var(--ink);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    .logo { display: flex; align-items: center; gap: 11px; height: 38px; }
+    .logo svg { height: 100%; width: auto; display: block; }
+    .logo__word { font-weight: 700; font-size: 27px; letter-spacing: -0.02em; }
+
+    .eyebrow {
+      font-size: 16px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase;
+      color: var(--accent);
+    }
+    h1 {
+      margin: 0; font-weight: 800; letter-spacing: -0.03em; line-height: 1.04;
+      text-wrap: balance;
+    }
+    .sub { margin: 0; font-size: 23px; font-weight: 500; line-height: 1.35; color: var(--muted); }
+
+    /* ---------- layout-peek ---------- */
+    .wrap {
+      position: absolute; left: 0; right: 0; top: 0; padding: 64px 96px 0;
+      display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+    }
+    .wrap .logo { margin-bottom: 4px; }
+    h1 { font-size: 54px; max-width: 960px; }
+    .sub { margin-top: 2px; }
+
+    .peek {
+      position: absolute; left: 50%; transform: translateX(-50%); top: 332px;
+      width: 960px; height: 420px; border-radius: 16px 16px 0 0; overflow: hidden;
+      background: #fff; border: 1px solid var(--line); border-bottom: none;
+      box-shadow: 0 -8px 50px rgba(18, 19, 22, 0.16);
+    }
+    .peek img { width: 100%; display: block; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="logo">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28" aria-hidden="true">
+        <rect width="28" height="28" rx="8" fill="#2447FF"/>
+        <circle cx="12.5" cy="12.5" r="5.4" fill="none" stroke="#fff" stroke-width="2"/>
+        <path d="M16.6 16.6L21 21" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+        <path d="M9.6 12.5h5.8" stroke="#8FA2FF" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span class="logo__word">XrayAds</span>
+    </div>
+    <div class="eyebrow">Competitor ad teardowns</div>
+    <h1 data-headline>See every ad your competitors are running.</h1>
+    <p class="sub">Meta, Google/YouTube, LinkedIn and TikTok, with an AI breakdown of every ad.</p>
+  </div>
+  <div class="peek" data-bleed><img src="../public/landing/audit.jpg" alt=""></div>
+</body>
+</html>
