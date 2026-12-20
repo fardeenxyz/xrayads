@@ -11,47 +11,37 @@ const mcpUrl = (): string => (typeof window !== 'undefined' ? `${window.location
 /** This deployment's dashboard URL. */
 const appUrl = (): string => (typeof window !== 'undefined' ? `${window.location.origin}/app` : 'https://xrayads.frdn.workers.dev/app');
 
-/** One feature, one real screenshot of the product. Alternating sides keep the page moving without adding chrome. */
+/** One feature, one real screenshot. Every shot sits in the same 4:3 frame, so all rows carry equal weight. */
 const FEATURES = [
   {
     title: 'Every ad, ranked by how long it has run',
     body: 'Long-running ads are the ones still working. XrayAds sorts them first and breaks each one down: the hook, the angle, the offer and what the landing page promises. The playbook pulls it together so you can see what the brand is betting on right now.',
     image: '/landing/drawer.jpg',
-    alt: 'An ad open in the teardown drawer, with its Google search preview, start date and days running',
-    width: 1600,
-    height: 1111,
+    alt: 'A Meta carousel ad open in the teardown drawer with its AI breakdown: hook, angle, emotional trigger, offer and CTA',
   },
   {
     title: 'Compare five brands and find the gaps',
     body: 'Put your brand next to up to five competitors. You get a side-by-side matrix of platforms, formats, hooks and offers, plus the angles none of them are running yet, each with a hook to test.',
     image: '/landing/compare.jpg',
     alt: 'A competitor gap report listing untapped angles with hooks to test',
-    width: 1600,
-    height: 1111,
   },
   {
     title: 'Search every ad you have pulled',
     body: 'Every ad from every audit goes into one index. Search hooks, offers, CTAs and landing pages across brands. Reopening a recent audit takes 0 credits and 0 AI calls.',
     image: '/landing/search.jpg',
     alt: 'Search results for "free trial" across audited brands',
-    width: 1600,
-    height: 1111,
   },
   {
     title: 'Track brands and see what is new',
     body: 'Follow up to 10 brands. A scheduled refresh re-checks their ad libraries without calling the AI, and What’s new lists what they launched or stopped this week.',
     image: '/landing/brands.jpg',
     alt: 'The Brands page showing audited brands with new-this-week counts',
-    width: 1600,
-    height: 448,
   },
   {
     title: 'Find competitors from your domain',
     body: 'Enter your domain or describe what you sell. XrayAds looks across the web and the ad libraries for advertisers running ads in your category, checks each one and shows the evidence.',
     image: '/landing/discover.jpg',
     alt: 'Find competitors showing a list of advertisers with the ads found for each',
-    width: 1600,
-    height: 1111,
   },
 ];
 
@@ -112,32 +102,40 @@ export function Landing(props: { onOpen: () => void }): JSX.Element {
                 src="/landing/audit.jpg"
                 alt="A live XrayAds audit of MailerLite: the insight line, the playbook and the ad grid"
                 width="1600"
-                height="1111"
+                height="1389"
                 class="block w-full rounded-lg"
               />
             </div>
           </div>
         </section>
 
-        {/* features, each with a real screenshot */}
+        {/* features: alternating rows, every screenshot in the same 4:3 frame */}
         <section id="product" class="pt-10 sm:pt-16">
           <For each={FEATURES}>
             {(f, i) => (
-              <div class="grid grid-cols-1 items-center gap-8 border-t border-line py-12 sm:py-16 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:gap-14">
-                <div class={cn('min-w-0', i() % 2 === 1 && 'lg:order-2')}>
+              <div
+                class={cn(
+                  'grid grid-cols-1 items-center gap-8 border-t border-line py-12 sm:py-16 lg:gap-14',
+                  // The screenshot always gets the wide column; the text side alternates left and right.
+                  i() % 2 === 1 ? 'lg:grid-cols-[minmax(0,1.28fr)_minmax(0,0.72fr)]' : 'lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)]',
+                )}
+              >
+                <div class="min-w-0">
                   <h2 class="max-w-[380px] text-h1 font-bold text-balance">{f.title}</h2>
                   <p class="mt-4 max-w-[400px] text-body leading-relaxed text-ink-quiet">{f.body}</p>
                 </div>
-                <div class={cn('min-w-0', i() % 2 === 1 && 'lg:order-1')}>
+                <div class={cn('min-w-0', i() % 2 === 1 && 'lg:order-first')}>
                   <div class="overflow-hidden rounded-lg border border-line bg-surface p-1 shadow-card">
-                    <img
-                      src={f.image}
-                      alt={f.alt}
-                      width={f.width}
-                      height={f.height}
-                      loading="lazy"
-                      class="block w-full rounded-md"
-                    />
+                    <div class="aspect-[4/3] overflow-hidden rounded-md">
+                      <img
+                        src={f.image}
+                        alt={f.alt}
+                        width="1600"
+                        height="1200"
+                        loading="lazy"
+                        class="h-full w-full object-cover object-top"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
